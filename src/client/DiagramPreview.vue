@@ -18,7 +18,10 @@ function openFullscreen() {
   panY = 0
   isPanning = false
   fullscreen.value = true
-  nextTick(() => applyTransform())
+  nextTick(() => {
+    useOwnIds()
+    applyTransform()
+  })
   document.body.style.overflow = 'hidden'
 }
 
@@ -39,6 +42,16 @@ onBeforeUnmount(() => {
 
 function getSvgContainer(): HTMLElement | null {
   return overlay.value?.querySelector('.vp-dp-fs-svg-wrap') as HTMLElement | null
+}
+
+/** The copy would use the shapes of the diagram on the page, and that one can be hidden. */
+function useOwnIds() {
+  for (const el of getSvgContainer()?.querySelectorAll('*') ?? []) {
+    if (el.id) el.id = `fs-${el.id}`
+    for (const { name, value } of [...el.attributes]) {
+      if (value.startsWith('url(#')) el.setAttribute(name, value.replace('#', '#fs-'))
+    }
+  }
 }
 
 function applyTransform() {
