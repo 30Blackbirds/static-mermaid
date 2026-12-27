@@ -31,24 +31,11 @@ Diagrams use CSS classes on all SVG elements (e.g. `vp-d-process`, `vp-d-decisio
 
 ### VitePress setup
 
-Add a CSS file to your theme:
-
-```css
-/* .vitepress/theme/diagram-dark.css */
-.dark .vp-d-process { fill: #1e3a5f; stroke: #63b3ed; }
-.dark .vp-d-decision { fill: #4a3728; stroke: #f6ad55; }
-.dark .vp-d-terminal { fill: #1a3a2a; stroke: #68d391; }
-.dark .vp-d-data { fill: #2d1f3d; stroke: #b794f4; }
-.dark .vp-d-node-text { fill: #e2e8f0; }
-.dark .vp-d-edge { stroke: #a0aec0; }
-/* ... see full list in darkTheme export */
-```
-
-Then import it:
+Import the CSS file of the package in your theme:
 
 ```ts
 // .vitepress/theme/index.ts
-import './diagram-dark.css'
+import 'vitepress-plugin-mermaid-diagram/diagram-dark.css'
 ```
 
 ### Programmatic access
@@ -103,67 +90,66 @@ Diagrams render with `width`, `height`, and `viewBox` attributes. The wrapper `<
 
 | Property | Default | Description |
 | -------- | ------- | ----------- |
-| `processFill` | `#e8f4fd` | Fill for rect, rounded, subroutine, hexagon |
-| `processStroke` | `#4a90d9` | Stroke for process nodes |
-| `decisionFill` | `#fff3e0` | Fill for diamond nodes |
-| `decisionStroke` | `#e6a23c` | Stroke for diamond nodes |
-| `terminalFill` | `#e8f5e9` | Fill for circle, stadium nodes |
-| `terminalStroke` | `#67c23a` | Stroke for terminal nodes |
-| `dataFill` | `#f3e8fd` | Fill for parallelogram, cylinder |
-| `dataStroke` | `#9b59b6` | Stroke for data nodes |
-| `nodeTextColor` | `#1a3a5c` | Node label text color |
-| `subgraphFill` | `#f8fafc` | Subgraph background |
-| `subgraphStroke` | `#c0d0e0` | Subgraph border |
-| `subgraphLabelColor` | `#5a7a9a` | Subgraph label text |
+| `processFill` | `#e6f5f0` | Fill for rect, rounded, subroutine, hexagon |
+| `processStroke` | `#2a9d8f` | Stroke for process nodes |
+| `decisionFill` | `#fdebd0` | Fill for diamond nodes |
+| `decisionStroke` | `#e76f51` | Stroke for diamond nodes |
+| `terminalFill` | `#e8f0e4` | Fill for circle, stadium nodes |
+| `terminalStroke` | `#588157` | Stroke for terminal nodes |
+| `dataFill` | `#ede4f5` | Fill for parallelogram, cylinder |
+| `dataStroke` | `#7c6a93` | Stroke for data nodes |
+| `nodeTextColor` | `#264653` | Node label text color |
+| `subgraphFill` | `#f6f7f8` | Subgraph background |
+| `subgraphStroke` | `#bcc5ce` | Subgraph border |
+| `subgraphLabelColor` | `#5c6b77` | Subgraph label text |
 
 ## Edge theme
 
 | Property | Default | Description |
 | -------- | ------- | ----------- |
-| `edgeColor` | `#6b7b8d` | Edge line color |
-| `edgeLabelColor` | `#4a5568` | Edge label text |
+| `edgeColor` | `#8fa3b0` | Edge line color |
+| `edgeLabelColor` | `#4a5c6a` | Edge label text |
 | `edgeLabelBg` | `#ffffffdd` | Edge label background |
-| `arrowColor` | `#6b7b8d` | Arrowhead fill |
+| `arrowColor` | `#8fa3b0` | Arrowhead fill |
 
 ## Sequence diagram theme
 
 | Property | Default | Description |
 | -------- | ------- | ----------- |
-| `participantFill` | `#e8f4fd` | Participant box fill |
-| `participantStroke` | `#4a90d9` | Participant box border |
-| `participantTextColor` | `#1a3a5c` | Participant label color |
-| `actorColor` | `#4a90d9` | Actor stick figure color |
-| `lifeline` | `#c0d0e0` | Lifeline dash color |
-| `activationFill` | `#d0e4f5` | Activation bar fill |
-| `noteFill` | `#fef9e7` | Note background |
-| `noteStroke` | `#d4ac0d` | Note border |
-| `noteTextColor` | `#5a4e1a` | Note text color |
-| `messageLabelColor` | `#2d3748` | Message label text |
-| `blockStroke` | `#9b9b9b` | Fragment block border |
-| `blockLabelFill` | `#f0f0f0` | Fragment label background |
-| `blockLabelColor` | `#4a4a4a` | Fragment label text |
+| `participantFill` | `#e6f5f0` | Participant box fill |
+| `participantStroke` | `#2a9d8f` | Participant box border |
+| `participantTextColor` | `#264653` | Participant label color |
+| `actorColor` | `#2a9d8f` | Actor stick figure color |
+| `lifeline` | `#c4cfd6` | Lifeline dash color |
+| `activationFill` | `#b7dfd5` | Activation bar fill |
+| `noteFill` | `#fdf6e3` | Note background |
+| `noteStroke` | `#dda15e` | Note border |
+| `noteTextColor` | `#5a3e1b` | Note text color |
+| `messageLabelColor` | `#264653` | Message label text |
+| `blockStroke` | `#8fa3b0` | Fragment block border |
+| `blockLabelFill` | `#eef1f4` | Fragment label background |
+| `blockLabelColor` | `#4a5c6a` | Fragment label text |
 
 ## Class diagram theme
 
 | Property | Default | Description |
 | -------- | ------- | ----------- |
-| `classHeaderFill` | `#4a90d9` | Class header background |
+| `classHeaderFill` | `#2a9d8f` | Class header background |
 | `classHeaderTextColor` | `#ffffff` | Class header text |
-| `classBodyFill` | `#ffffff` | Class body background |
-| `classStroke` | `#4a90d9` | Class border |
-| `classTextColor` | `#2d3748` | Member text color |
-| `classSectionStroke` | `#e2e8f0` | Section divider |
-| `annotationColor` | `#718096` | Stereotype annotation |
-| `namespaceFill` | `#f7fafc` | Namespace background |
-| `namespaceStroke` | `#a0aec0` | Namespace border |
-| `namespaceLabelColor` | `#4a5568` | Namespace label text |
-| `relationLabelColor` | `#4a5568` | Relationship label |
+| `classBodyFill` | `#fdfdfd` | Class body background |
+| `classStroke` | `#2a9d8f` | Class border |
+| `classTextColor` | `#3d4f5f` | Member text color |
+| `classSectionStroke` | `#dfe5ea` | Section divider |
+| `annotationColor` | `#6b7f8e` | Stereotype annotation |
+| `namespaceFill` | `#f6f7f8` | Namespace background |
+| `namespaceStroke` | `#8fa3b0` | Namespace border |
+| `namespaceLabelColor` | `#4a5c6a` | Namespace label text |
+| `relationLabelColor` | `#4a5c6a` | Relationship label |
 
 ## Global theme
 
 | Property | Default | Description |
 | -------- | ------- | ----------- |
-| `background` | `transparent` | SVG background |
 | `fontSize` | `14` | Base font size (px) |
 | `fontFamily` | system fonts | Font stack |
 
@@ -174,25 +160,24 @@ Diagrams render with `width`, `height`, and `viewBox` attributes. The wrapper `<
 ```ts
 md.use(diagramPlugin, {
   flowchart: {
-    nodesep: 50,    // Horizontal spacing between nodes
-    ranksep: 50,    // Vertical spacing between ranks
-    marginx: 20,    // Horizontal margin
-    marginy: 20,    // Vertical margin
-    rankdir: 'TD',  // Direction: TD, LR, BT, RL
+    nodeSpacing: 60,  // Spacing between nodes in the same rank
+    rankSpacing: 60,  // Spacing between ranks
   },
 });
 ```
+
+The direction is set in the diagram itself, such as `graph LR`.
 
 ### Sequence
 
 ```ts
 md.use(diagramPlugin, {
   sequence: {
-    participantSpacing: 150,  // Spacing between participants
-    messageSpacing: 40,       // Spacing between messages
-    headerHeight: 50,         // Header area height
+    participantSpacing: 160,  // Spacing between participants
+    messageSpacing: 44,       // Spacing between messages
+    headerHeight: 54,         // Header area height
     noteWidth: 120,           // Default note width
-    padding: 20,              // Diagram padding
+    padding: 24,              // Diagram padding
   },
 });
 ```
@@ -202,8 +187,8 @@ md.use(diagramPlugin, {
 ```ts
 md.use(diagramPlugin, {
   classDiagram: {
-    nodesep: 60,    // Spacing between classes
-    ranksep: 80,    // Spacing between hierarchy levels
+    nodeSpacing: 70,  // Spacing between classes
+    rankSpacing: 90,  // Spacing between hierarchy levels
   },
 });
 ```

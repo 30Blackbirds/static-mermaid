@@ -21,5 +21,5 @@ export function renderSVG(layout: LayoutResult, kind: DiagramKind, theme: Theme,
   return wrap(content, layout.width, layout.height, 20, styleBlock);
 }
 
-export { defaultTheme, darkTheme, darkModeCSS, type Theme } from './theme.js';
+export { defaultTheme, darkTheme, darkModeCSS, generateDarkModeStyles, type Theme } from './theme.js';
 export { measureText, measureNodeSize } from './measure.js';

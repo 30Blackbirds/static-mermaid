@@ -2,12 +2,12 @@
 
 [![npm version](https://img.shields.io/npm/v/vitepress-plugin-mermaid-diagram)](https://www.npmjs.com/package/vitepress-plugin-mermaid-diagram)
 [![npm downloads](https://img.shields.io/npm/dm/vitepress-plugin-mermaid-diagram)](https://www.npmjs.com/package/vitepress-plugin-mermaid-diagram)
-[![CI](https://github.com/KlangHaus/vitepress-plugin-diagram/actions/workflows/ci.yml/badge.svg)](https://github.com/KlangHaus/vitepress-plugin-diagram/actions/workflows/ci.yml)
+[![CI](https://github.com/30Blackbirds/vitepress-plugin-diagram/actions/workflows/ci.yml/badge.svg)](https://github.com/30Blackbirds/vitepress-plugin-diagram/actions/workflows/ci.yml)
 [![license](https://img.shields.io/npm/l/vitepress-plugin-mermaid-diagram)](LICENSE)
 
 Build-time Mermaid diagram renderer for VitePress. Write standard Mermaid syntax in fenced code blocks and get static SVG output — no mermaid.js runtime, no browser, no headless Chrome.
 
-[Live Demo](https://klanghaus.github.io/vitepress-plugin-diagram/) | [npm](https://www.npmjs.com/package/vitepress-plugin-mermaid-diagram) | [GitHub](https://github.com/KlangHaus/vitepress-plugin-diagram)
+[Live Demo](https://30blackbirds.github.io/vitepress-plugin-diagram/) | [npm](https://www.npmjs.com/package/vitepress-plugin-mermaid-diagram) | [GitHub](https://github.com/30Blackbirds/vitepress-plugin-diagram)
 
 ## Features
 
@@ -138,9 +138,8 @@ md.use(diagramPlugin, {
     fontSize: 13,
   },
   flowchart: {
-    rankdir: 'LR',
-    nodesep: 60,
-    ranksep: 80,
+    nodeSpacing: 60,
+    rankSpacing: 80,
   },
 })
 ```
@@ -243,100 +242,10 @@ import diagram from './architecture.mmd'
 </template>
 ```
 
-## Theming
+## Configuration
 
-All theme properties are optional — pass a partial object to override defaults. Colors are semantic by diagram element.
-
-### Flowchart
-
-| Property | Default | Description |
-| -------- | ------- | ----------- |
-| `processFill` | `#e8f4fd` | Fill for rect, rounded, subroutine, hexagon |
-| `processStroke` | `#4a90d9` | Stroke for process nodes |
-| `decisionFill` | `#fff3e0` | Fill for diamond nodes |
-| `decisionStroke` | `#e6a23c` | Stroke for diamond nodes |
-| `terminalFill` | `#e8f5e9` | Fill for circle, stadium nodes |
-| `terminalStroke` | `#67c23a` | Stroke for terminal nodes |
-| `dataFill` | `#f3e8fd` | Fill for parallelogram, cylinder |
-| `dataStroke` | `#9b59b6` | Stroke for data nodes |
-| `nodeTextColor` | `#1a3a5c` | Node label text color |
-| `subgraphFill` | `#f8fafc` | Subgraph background |
-| `subgraphStroke` | `#c0d0e0` | Subgraph border |
-
-### Edges
-
-| Property | Default | Description |
-| -------- | ------- | ----------- |
-| `edgeColor` | `#6b7b8d` | Edge line color |
-| `edgeLabelColor` | `#4a5568` | Edge label text |
-| `edgeLabelBg` | `#ffffffdd` | Edge label background |
-| `arrowColor` | `#6b7b8d` | Arrowhead fill |
-
-### Sequence diagram
-
-| Property | Default | Description |
-| -------- | ------- | ----------- |
-| `participantFill` | `#e8f4fd` | Participant box fill |
-| `participantStroke` | `#4a90d9` | Participant box border |
-| `participantTextColor` | `#1a3a5c` | Participant label |
-| `actorColor` | `#4a90d9` | Actor stick figure |
-| `lifeline` | `#c0d0e0` | Lifeline dash |
-| `noteFill` | `#fef9e7` | Note background |
-| `noteStroke` | `#d4ac0d` | Note border |
-| `noteTextColor` | `#5a4e1a` | Note text |
-| `messageLabelColor` | `#2d3748` | Message label text |
-| `blockStroke` | `#9b9b9b` | Fragment block border |
-| `blockLabelFill` | `#f0f0f0` | Fragment label background |
-| `blockLabelColor` | `#4a4a4a` | Fragment label text |
-
-### Class diagram
-
-| Property | Default | Description |
-| -------- | ------- | ----------- |
-| `classHeaderFill` | `#4a90d9` | Class header background |
-| `classHeaderTextColor` | `#ffffff` | Class header text |
-| `classBodyFill` | `#ffffff` | Class body background |
-| `classStroke` | `#4a90d9` | Class border |
-| `classTextColor` | `#2d3748` | Member text |
-| `classSectionStroke` | `#e2e8f0` | Section divider |
-| `annotationColor` | `#718096` | Stereotype annotation |
-| `namespaceFill` | `#f7fafc` | Namespace background |
-| `namespaceStroke` | `#a0aec0` | Namespace border |
-| `relationLabelColor` | `#4a5568` | Relationship label |
-
-### Global
-
-| Property | Default | Description |
-| -------- | ------- | ----------- |
-| `background` | `transparent` | SVG background |
-| `fontSize` | `14` | Base font size (px) |
-| `fontFamily` | system fonts | Font stack |
-
-## Layout configuration
-
-### Flowchart
-
-```ts
-{
-  rankdir: 'TD',  // 'TD' | 'LR' | 'BT' | 'RL'
-  nodesep: 50,    // horizontal spacing between nodes
-  ranksep: 50,    // vertical spacing between ranks
-  marginx: 20,    // horizontal margin
-  marginy: 20,    // vertical margin
-}
-```
-
-### Sequence diagram
-
-```ts
-{
-  participantSpacing: 150,  // horizontal spacing between participants
-  messageSpacing: 40,       // vertical spacing between messages
-  headerHeight: 50,         // height of the header area
-  noteWidth: 120,           // default note width
-  padding: 20,              // diagram padding
-}
-```
+All theme colors and layout options, with their defaults, are listed in the
+[configuration guide](https://30blackbirds.github.io/vitepress-plugin-diagram/config/).
 
 ## API
 
@@ -356,7 +265,8 @@ Vite plugin. Transforms `.mmd` file imports into SVG string exports.
 
 ### `render(source, options?)`
 
-Core render function. Parses Mermaid syntax and returns an SVG string, or `null` if the diagram type is not recognized.
+Core render function. Parses Mermaid syntax and returns an SVG string, or `null` if the diagram type is not recognized. Syntax it does not know is left out without a warning, so compare a
+new diagram with its source.
 
 ```ts
 import { render } from 'vitepress-plugin-mermaid-diagram'
@@ -388,7 +298,7 @@ import {
   defaultTheme,
 } from 'vitepress-plugin-mermaid-diagram'
 
-const layout = layoutFlowchart(ast, { rankdir: 'LR' })
+const layout = layoutFlowchart(ast, { nodeSpacing: 80 })
 const svg = renderSVG(layout, 'flowchart', defaultTheme)
 ```
 

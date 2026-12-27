@@ -1,0 +1,5 @@
+# VitePress 1 asks for Vite 5, which gets no more security fixes
+overrides:
+  vitepress>vite: ^6.4.6
+onlyBuiltDependencies:
+  - esbuild
