@@ -2,12 +2,14 @@ import type { LayoutResult } from '../layout/types.js';
 import type { ClassDef, ClassRelationship, Visibility } from '../parse/class-diagram.js';
 import type { Theme } from './theme.js';
 import { rect, line, text, path, defs, arrowDefs, shadowFilter, nodeGradientDefs, gradientFill } from './svg.js';
-import { smoothPathD, pointsToPathD } from '../util/math.js';
+import { LABEL_FONT_SIZE, measureLabelSize } from './measure.js';
+import { distance, smoothPathD, pointsToPathD, type Point } from '../util/math.js';
 
 const FONT_SIZE = 14;
 const LINE_HEIGHT = FONT_SIZE * 1.6;
 const BOX_PADDING = 8;
 const NODE_CORNER_RADIUS = 6;
+const CARDINALITY_OFFSET = 18;
 const SHADOW = 'url(#shadow)';
 
 export function renderClassDiagram(layout: LayoutResult, theme: Theme): string {
@@ -28,21 +30,23 @@ export function renderClassDiagram(layout: LayoutResult, theme: Theme): string {
 
     if (edge.points.length >= 2) {
       const d = edge.points.length > 2 ? smoothPathD(edge.points) : pointsToPathD(edge.points);
-      out.push(path(d, { stroke: theme.edgeColor, strokeWidth: 1.5, strokeDasharray: dash, markerEnd: marker, cssClass: 'vp-d-edge' }));
+      out.push(path(d, { stroke: theme.edgeColor, strokeWidth: 1.5, strokeDasharray: dash, ...(rel?.head === 'from' ? { markerStart: marker } : { markerEnd: marker }), cssClass: 'vp-d-edge' }));
     }
 
-    if (rel?.label && edge.points.length >= 2) {
-      const mid = edge.points[Math.floor(edge.points.length / 2)];
-      out.push(text(mid.x, mid.y - 8, rel.label, { fill: theme.relationLabelColor, fontSize: 11, cssClass: 'vp-d-relation-label' }));
+    if (edge.points.length >= 2) {
+      const [first, second] = edge.points, [beforeLast, last] = edge.points.slice(-2);
+      if (rel?.fromCardinality) out.push(cardinality(rel.fromCardinality, first, second, theme));
+      if (rel?.toCardinality) out.push(cardinality(rel.toCardinality, last, beforeLast, theme));
     }
+  }
 
-    if (rel?.fromCardinality && edge.points.length >= 2) {
-      const p = edge.points[0];
-      out.push(text(p.x + 10, p.y - 8, rel.fromCardinality, { fill: theme.relationLabelColor, fontSize: 10, textAnchor: 'start', cssClass: 'vp-d-relation-label' }));
-    }
-    if (rel?.toCardinality && edge.points.length >= 2) {
-      const p = edge.points[edge.points.length - 1];
-      out.push(text(p.x - 10, p.y - 8, rel.toCardinality, { fill: theme.relationLabelColor, fontSize: 10, textAnchor: 'end', cssClass: 'vp-d-relation-label' }));
+  // labels, on top of all the edges
+  for (const { data: rel, labelAt } of layout.edges) {
+    const label = (rel as ClassRelationship | undefined)?.label;
+    if (label && labelAt) {
+      const { width, height } = measureLabelSize(label);
+      out.push(rect(labelAt.x - width / 2, labelAt.y - height / 2, width, height, { fill: theme.edgeLabelBg, stroke: 'none', rx: 3, ry: 3, cssClass: 'vp-d-edge-label-bg' }));
+      out.push(text(labelAt.x, labelAt.y, label, { fill: theme.relationLabelColor, fontSize: LABEL_FONT_SIZE, cssClass: 'vp-d-relation-label' }));
     }
   }
 
@@ -96,6 +100,15 @@ export function renderClassDiagram(layout: LayoutResult, theme: Theme): string {
   }
 
   return out.join('\n');
+}
+
+/** A number such as `1..*`, beside the edge where it meets a class */
+function cardinality(value: string, end: Point, towards: Point, theme: Theme): string {
+  const length = distance(end, towards) || 1;
+  const dx = (towards.x - end.x) / length, dy = (towards.y - end.y) / length;
+  const x = end.x + dx * CARDINALITY_OFFSET, y = end.y + dy * CARDINALITY_OFFSET;
+  const flat = Math.abs(dx) > Math.abs(dy);
+  return text(flat ? x : x + 8, flat ? y - 10 : y, value, { fill: theme.relationLabelColor, fontSize: 10, textAnchor: flat ? 'middle' : 'start', cssClass: 'vp-d-relation-label' });
 }
 
 function vis(v: Visibility): string {

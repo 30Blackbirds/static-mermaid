@@ -34,11 +34,15 @@ export interface InputEdge {
   source: string;
   target: string;
   minlen?: number;
+  /** The size of the text on the edge. Room is made for it. */
+  label?: { width: number; height: number };
 }
 
 export interface EngineOutput {
   nodes: Map<string, { x: number; y: number; width: number; height: number }>;
   edges: Map<string, Point[]>;
+  /** The middle of each label, by edge */
+  labels: Map<string, Point>;
   groups: Map<string, { x: number; y: number; width: number; height: number }>;
   width: number;
   height: number;
@@ -63,6 +67,7 @@ interface IEdge {
   target: string;
   minlen: number;
   reversed: boolean;
+  label?: { width: number; height: number };
 }
 
 interface DummyChain {
@@ -70,12 +75,15 @@ interface DummyChain {
   originalTarget: string;
   dummyIds: string[];
   reversed: boolean;
+  labelId?: string;
 }
 
 interface AdjMap {
   preds: Map<string, string[]>;
   succs: Map<string, string[]>;
 }
+
+const LABEL_SEP = 20;
 
 // ── Main entry ──────────────────────────────────────────────────────────────
 
@@ -109,9 +117,17 @@ export function layeredLayout(
     });
   }
 
+  // A label is a dummy node between two ranks. To make place for it, there are twice as many
+  // ranks, half as far apart.
+  const hasLabels = inputEdges.some((e) => e.label);
+  const step = hasLabels ? 2 : 1;
+  cfg.ranksep /= step;
+  const dummysep = hasLabels ? Math.min(LABEL_SEP, cfg.nodesep) : cfg.nodesep;
+
   let edges: IEdge[] = inputEdges
     .filter((e) => nodes.has(e.source) && nodes.has(e.target))
-    .map((e) => ({ source: e.source, target: e.target, minlen: e.minlen ?? 1, reversed: false }));
+    .map((e) => ({ source: e.source, target: e.target, minlen: (e.minlen ?? 1) * step, reversed: false,
+      label: e.label && (isHoriz ? { width: e.label.height, height: e.label.width } : e.label) }));
 
   edges = removeCycles(nodes, edges);
   assignRanks(nodes, edges);
@@ -119,9 +135,10 @@ export function layeredLayout(
 
   const layers = buildLayers(nodes);
   minimizeCrossings(layers, nodes, allEdges);
-  assignCoordinates(layers, nodes, allEdges, cfg);
+  assignCoordinates(layers, nodes, allEdges, cfg, dummysep);
 
-  const edgePoints = denormalize(nodes, dummyChains, edges);
+  const labels = new Map<string, Point>();
+  const edgePoints = denormalize(nodes, dummyChains, edges, labels);
   applyDirection(nodes, edgePoints, cfg);
   const groups = computeGroups(nodes, inputNodes, parentIds);
 
@@ -134,6 +151,11 @@ export function layeredLayout(
     for (const p of pts) { maxX = Math.max(maxX, p.x); maxY = Math.max(maxY, p.y); }
   }
 
+  for (const e of inputEdges) {
+    const p = labels.get(edgeKey(e.source, e.target));
+    if (p && e.label) { maxX = Math.max(maxX, p.x + e.label.width / 2); maxY = Math.max(maxY, p.y + e.label.height / 2); }
+  }
+
   const outNodes = new Map<string, { x: number; y: number; width: number; height: number }>();
   for (const [id, n] of nodes) {
     if (n.isDummy) continue;
@@ -141,7 +163,7 @@ export function layeredLayout(
     outNodes.set(id, { x: n.x, y: n.y, width: orig?.width ?? n.width, height: orig?.height ?? n.height });
   }
 
-  return { nodes: outNodes, edges: edgePoints, groups, width: maxX, height: maxY };
+  return { nodes: outNodes, edges: edgePoints, labels, groups, width: maxX, height: maxY };
 }
 
 // ── Phase 1: Cycle removal ─────────────────────────────────────────────────
@@ -169,7 +191,7 @@ function removeCycles(nodes: Map<string, INode>, edges: IEdge[]): IEdge[] {
 
   return edges.map((e, i) =>
     toReverse.has(i)
-      ? { source: e.target, target: e.source, minlen: e.minlen, reversed: true }
+      ? { source: e.target, target: e.source, minlen: e.minlen, reversed: true, label: e.label }
       : e,
   );
 }
@@ -224,18 +246,21 @@ function normalize(
 
     const chain: string[] = [];
     let prev = edge.source;
+    let labelId: string | undefined;
     const srcRank = nodes.get(edge.source)!.rank;
 
     for (let r = srcRank + 1; r < srcRank + span; r++) {
       const did = `__d${dummyCount++}`;
-      nodes.set(did, { id: did, width: 0, height: 0, rank: r, order: 0, x: 0, y: 0, isDummy: true });
+      const label = r === srcRank + Math.floor(span / 2) ? edge.label : undefined;
+      if (label) labelId = did;
+      nodes.set(did, { id: did, width: label?.width ?? 0, height: label?.height ?? 0, rank: r, order: 0, x: 0, y: 0, isDummy: true });
       chain.push(did);
       allEdges.push({ source: prev, target: did, minlen: 1, reversed: false });
       prev = did;
     }
 
     allEdges.push({ source: prev, target: edge.target, minlen: 1, reversed: false });
-    dummyChains.push({ originalSource: edge.source, originalTarget: edge.target, dummyIds: chain, reversed: edge.reversed });
+    dummyChains.push({ originalSource: edge.source, originalTarget: edge.target, dummyIds: chain, reversed: edge.reversed, labelId });
   }
 
   return { allEdges, dummyChains };
@@ -340,7 +365,7 @@ function orderByBarycenter(layers: string[][], li: number, adj: AdjMap, dir: 'pr
 
 // ── Phase 5: Coordinate assignment ──────────────────────────────────────────
 
-function assignCoordinates(layers: string[][], nodes: Map<string, INode>, edges: IEdge[], cfg: EngineConfig): void {
+function assignCoordinates(layers: string[][], nodes: Map<string, INode>, edges: IEdge[], cfg: EngineConfig, dummysep: number): void {
   const { nodesep, ranksep } = cfg;
 
   // Initial x: center each layer
@@ -379,7 +404,7 @@ function assignCoordinates(layers: string[][], nodes: Map<string, INode>, edges:
         }
       }
 
-      resolveOverlaps(layers[li], nodes, nodesep);
+      resolveOverlaps(layers[li], nodes, nodesep, dummysep);
     }
   }
 
@@ -410,13 +435,14 @@ function assignCoordinates(layers: string[][], nodes: Map<string, INode>, edges:
   for (const n of nodes.values()) { n.x -= minX; n.y -= minY; }
 }
 
-function resolveOverlaps(layer: string[], nodes: Map<string, INode>, nodesep: number): void {
+function resolveOverlaps(layer: string[], nodes: Map<string, INode>, nodesep: number, dummysep: number): void {
   if (layer.length <= 1) return;
   const sorted = [...layer].sort((a, b) => nodes.get(a)!.x - nodes.get(b)!.x);
   for (let i = 1; i < sorted.length; i++) {
     const prev = nodes.get(sorted[i - 1])!;
     const curr = nodes.get(sorted[i])!;
-    const minX = prev.x + prev.width / 2 + nodesep + curr.width / 2;
+    const sep = prev.isDummy || curr.isDummy ? dummysep : nodesep;
+    const minX = prev.x + prev.width / 2 + sep + curr.width / 2;
     if (curr.x < minX) curr.x = minX;
   }
 }
@@ -424,7 +450,7 @@ function resolveOverlaps(layer: string[], nodes: Map<string, INode>, nodesep: nu
 // ── Phase 6: Denormalize ────────────────────────────────────────────────────
 
 function denormalize(
-  nodes: Map<string, INode>, dummyChains: DummyChain[], originalEdges: IEdge[],
+  nodes: Map<string, INode>, dummyChains: DummyChain[], originalEdges: IEdge[], labels: Map<string, Point>,
 ): Map<string, Point[]> {
   const edgePoints = new Map<string, Point[]>();
   const chainSet = new Set<string>();
@@ -457,7 +483,11 @@ function denormalize(
 
     for (const did of chain.dummyIds) {
       const d = nodes.get(did);
-      if (d) points.push({ x: d.x, y: d.y });
+      if (!d) continue;
+      const point = { x: d.x, y: d.y };
+      points.push(point);
+      // The same point, so that it follows along when the direction is applied
+      if (did === chain.labelId) labels.set(key, point);
     }
 
     const tgt = nodes.get(chain.originalTarget);
