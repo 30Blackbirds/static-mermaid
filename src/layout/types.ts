@@ -14,6 +14,8 @@ export interface LayoutEdge {
   source: string;
   target: string;
   points: Point[];
+  /** The middle of the label */
+  labelAt?: Point;
   data: unknown;
 }
 

@@ -2,6 +2,7 @@ import type { LayoutResult } from '../layout/types.js';
 import type { FlowchartNode, FlowchartEdge } from '../parse/flowchart.js';
 import type { Theme } from './theme.js';
 import { rect, roundRect, circle, diamond, hexagon, stadium, text, path, defs, arrowDefs, shadowFilter, nodeGradientDefs, gradientFill } from './svg.js';
+import { LABEL_FONT_SIZE, measureLabelSize } from './measure.js';
 import { smoothPathD, pointsToPathD } from '../util/math.js';
 
 const CYLINDER_RY = 8;
@@ -30,10 +31,15 @@ export function renderFlowchart(layout: LayoutResult, theme: Theme): string {
       out.push(path(d, { stroke: theme.edgeColor, strokeWidth: sw, strokeDasharray: dash, markerEnd: marker, cssClass: 'vp-d-edge' }));
     }
 
-    if (data?.label && edge.points.length >= 2) {
-      const mid = edge.points[Math.floor(edge.points.length / 2)];
-      out.push(rect(mid.x - 20, mid.y - 10, 40, 20, { fill: theme.edgeLabelBg, stroke: 'none', rx: 3, ry: 3, cssClass: 'vp-d-edge-label-bg' }));
-      out.push(text(mid.x, mid.y, data.label, { fill: theme.edgeLabelColor, fontSize: 12, cssClass: 'vp-d-edge-label' }));
+  }
+
+  // labels, on top of all the edges
+  for (const { data: edge, labelAt } of layout.edges) {
+    const label = (edge as FlowchartEdge | undefined)?.label;
+    if (label && labelAt) {
+      const { width, height } = measureLabelSize(label);
+      out.push(rect(labelAt.x - width / 2, labelAt.y - height / 2, width, height, { fill: theme.edgeLabelBg, stroke: 'none', rx: 3, ry: 3, cssClass: 'vp-d-edge-label-bg' }));
+      out.push(text(labelAt.x, labelAt.y, label, { fill: theme.edgeLabelColor, fontSize: LABEL_FONT_SIZE, cssClass: 'vp-d-edge-label' }));
     }
   }
 

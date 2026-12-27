@@ -1,8 +1,9 @@
 import type { FlowchartAST, Direction } from '../parse/flowchart.js';
 import type { LayoutResult } from './types.js';
 import type { EngineConfig, InputNode } from './engine.js';
-import { measureNodeSize } from '../render/measure.js';
+import { measureNodeSize, measureLabelSize } from '../render/measure.js';
 import { layeredLayout, edgeKey, parseEdgeKey } from './engine.js';
+import { clipEdge } from './clip.js';
 
 export interface FlowchartLayoutConfig {
   nodeSpacing?: number;
@@ -23,8 +24,9 @@ export function layoutFlowchart(ast: FlowchartAST, config: FlowchartLayoutConfig
 
   for (const [id, node] of ast.nodes) {
     const size = measureNodeSize(node.label);
+    const round = node.shape === 'circle' || node.shape === 'doubleCircle';
     const w = node.shape === 'diamond' ? size.width * 1.4 : size.width;
-    const h = node.shape === 'diamond' ? size.height * 1.4 : size.height;
+    const h = node.shape === 'diamond' ? size.height * 1.4 : round ? size.width : size.height;
     inputNodes.push({ id, width: w, height: h });
     nodeDataMap.set(id, node);
   }
@@ -38,7 +40,7 @@ export function layoutFlowchart(ast: FlowchartAST, config: FlowchartLayoutConfig
   }
 
   for (const edge of ast.edges) {
-    inputEdges.push({ source: edge.source, target: edge.target, minlen: edge.minLength });
+    inputEdges.push({ source: edge.source, target: edge.target, minlen: edge.minLength, label: edge.label ? measureLabelSize(edge.label) : undefined });
     edgeDataMap.set(edgeKey(edge.source, edge.target), edge);
   }
 
@@ -58,7 +60,13 @@ export function layoutFlowchart(ast: FlowchartAST, config: FlowchartLayoutConfig
       .filter((n) => n.data !== undefined),
     edges: [...result.edges.entries()].map(([key, points]) => {
       const [source, target] = parseEdgeKey(key);
-      return { id: key, source, target, points, data: edgeDataMap.get(key) };
+      const from = result.nodes.get(source)!, to = result.nodes.get(target)!;
+      return {
+        id: key, source, target,
+        points: clipEdge(points, from, to, ast.nodes.get(source)?.shape, ast.nodes.get(target)?.shape),
+        labelAt: result.labels.get(key),
+        data: edgeDataMap.get(key),
+      };
     }),
     groups: [...result.groups.entries()].map(([id, box]) => {
       const sg = ast.subgraphs.find((s) => s.id === id);

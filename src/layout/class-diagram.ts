@@ -1,8 +1,9 @@
 import type { ClassDiagramAST, ClassDef } from '../parse/class-diagram.js';
 import type { LayoutResult } from './types.js';
 import type { EngineConfig, InputNode } from './engine.js';
-import { measureText } from '../render/measure.js';
+import { measureLabelSize, measureText } from '../render/measure.js';
 import { layeredLayout, edgeKey, parseEdgeKey } from './engine.js';
+import { clipEdge } from './clip.js';
 
 export interface ClassLayoutConfig {
   nodeSpacing?: number;
@@ -30,7 +31,7 @@ export function layoutClassDiagram(ast: ClassDiagramAST, config: ClassLayoutConf
   }
 
   for (const rel of ast.relationships) {
-    inputEdges.push({ source: rel.from, target: rel.to });
+    inputEdges.push({ source: rel.from, target: rel.to, label: rel.label ? measureLabelSize(rel.label) : undefined });
     edgeDataMap.set(edgeKey(rel.from, rel.to), rel);
   }
 
@@ -53,7 +54,13 @@ export function layoutClassDiagram(ast: ClassDiagramAST, config: ClassLayoutConf
       .filter((n) => n.data !== undefined),
     edges: [...result.edges.entries()].map(([key, points]) => {
       const [source, target] = parseEdgeKey(key);
-      return { id: key, source, target, points, data: edgeDataMap.get(key) };
+      const from = result.nodes.get(source)!, to = result.nodes.get(target)!;
+      return {
+        id: key, source, target,
+        points: clipEdge(points, from, to),
+        labelAt: result.labels.get(key),
+        data: edgeDataMap.get(key),
+      };
     }),
     groups: [...result.groups.entries()].map(([id, box]) => {
       const ns = ast.namespaces.find((n) => n.id === id);

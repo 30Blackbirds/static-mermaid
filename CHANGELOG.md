@@ -14,6 +14,10 @@
 
 ### Fixed
 
+- Arrowheads are visible. They were hidden behind the nodes
+- Labels on edges are visible too, with a background that fits and room between the nodes. Diagrams with labels are laid out a little differently
+- In class diagrams, the arrowhead is at the right end: `Animal <|-- Dog` points at `Animal`. `<|..` and `<..` are read correctly
+- Circles take up the room that they are drawn with
 - Shapes no longer disappear in Chrome, Edge and Firefox when another diagram on the page is hidden, for example by its Code tab
 - Text in double braces, such as `{{ name }}`, is shown as it is written
 - The documentation shows the right option names, `nodeSpacing` and `rankSpacing`, and the colors in use today

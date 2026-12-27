@@ -34,6 +34,8 @@ export interface ClassRelationship {
   from: string;
   to: string;
   type: RelationshipType;
+  /** The end that has the arrowhead, if any */
+  head?: 'from' | 'to';
   label?: string;
   fromCardinality?: string;
   toCardinality?: string;
@@ -55,19 +57,19 @@ export interface ClassDiagramAST {
 
 // ── Parser ──────────────────────────────────────────────────────────────────
 
-const RELATIONSHIP_PATTERNS: [RegExp, RelationshipType][] = [
-  [/<\|--/,   'inheritance'],
-  [/--\|>/,   'inheritance'],
-  [/\*--/,    'composition'],
-  [/--\*/,    'composition'],
-  [/o--/,     'aggregation'],
-  [/--o/,     'aggregation'],
-  [/<\.\./,   'realization'],
-  [/\.\.\|>/, 'realization'],
-  [/\.\.>/,   'dependency'],
-  [/<\.\./,   'dependency'],
-  [/-->/,     'association'],
-  [/<--/,     'association'],
+const RELATIONSHIP_PATTERNS: [RegExp, RelationshipType, ClassRelationship['head']?][] = [
+  [/<\|--/,   'inheritance', 'from'],
+  [/--\|>/,   'inheritance', 'to'],
+  [/\*--/,    'composition', 'from'],
+  [/--\*/,    'composition', 'to'],
+  [/o--/,     'aggregation', 'from'],
+  [/--o/,     'aggregation', 'to'],
+  [/<\|\.\./, 'realization', 'from'],
+  [/\.\.\|>/, 'realization', 'to'],
+  [/\.\.>/,   'dependency',  'to'],
+  [/<\.\./,   'dependency',  'from'],
+  [/-->/,     'association', 'to'],
+  [/<--/,     'association', 'from'],
   [/--/,      'link_solid'],
   [/\.\./,    'link_dashed'],
 ];
@@ -134,7 +136,7 @@ export function parseClassDiagram(source: string): ClassDiagramAST {
 // ── Internals ───────────────────────────────────────────────────────────────
 
 function tryParseRelationship(line: string): ClassRelationship | null {
-  for (const [pattern, type] of RELATIONSHIP_PATTERNS) {
+  for (const [pattern, type, head] of RELATIONSHIP_PATTERNS) {
     const idx = line.search(pattern);
     if (idx === -1) continue;
 
@@ -157,7 +159,7 @@ function tryParseRelationship(line: string): ClassRelationship | null {
     else { to = rest.split(/\s/)[0]; }
 
     if (!from || !to) continue;
-    return { from, to, type, label, fromCardinality, toCardinality };
+    return { from, to, type, head, label, fromCardinality, toCardinality };
   }
   return null;
 }

@@ -24,3 +24,10 @@ export function measureNodeSize(
   }
   return { width: maxWidth + paddingX * 2, height: lineHeight * lines.length + paddingY * 2 };
 }
+
+export const LABEL_FONT_SIZE = 12;
+
+/** The size of the text on an edge, with a little room around it */
+export function measureLabelSize(label: string): { width: number; height: number } {
+  return measureNodeSize(label, LABEL_FONT_SIZE, 6, 3);
+}
