@@ -15,6 +15,8 @@ export interface RenderOptions {
   darkTheme?: Partial<Theme> | false;
   /** Wrap diagrams in DiagramPreview component with tabs, code view, and fullscreen. */
   preview?: boolean;
+  /** Put before the ids in the SVG. Only needed when the same diagram is on a page twice. */
+  idPrefix?: string;
   flowchart?: FlowchartLayoutConfig;
   sequence?: SequenceLayoutConfig;
   classDiagram?: ClassLayoutConfig;
@@ -41,7 +43,7 @@ export function render(source: string, options?: RenderOptions): string | null {
       case 'classDiagram': layout = layoutClassDiagram(parseClassDiagram(source), options?.classDiagram); break;
     }
 
-    return renderSVG(layout, type, theme, dark);
+    return renderSVG(layout, type, theme, dark, options?.idPrefix);
   } catch {
     return null;
   }

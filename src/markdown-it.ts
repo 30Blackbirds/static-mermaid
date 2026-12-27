@@ -2,6 +2,11 @@ import type MarkdownIt from 'markdown-it';
 import { render, type RenderOptions } from './diagram.js';
 import { escapeXml } from './util/text.js';
 
+/** Vue would run what is between two braces, so they are written as entities. */
+function escapeBraces(html: string): string {
+  return html.replace(/\{\{/g, '&#123;&#123;');
+}
+
 export function diagramPlugin(md: MarkdownIt, options?: RenderOptions): void {
   const originalFence = md.renderer.rules.fence!;
 
@@ -14,10 +19,11 @@ export function diagramPlugin(md: MarkdownIt, options?: RenderOptions): void {
         // Disable inline dark mode <style> to avoid Vue template compiler error
         // ("Tags with side effect are ignored in client component templates").
         // Dark mode is handled via an external CSS file instead.
-        const svg = render(token.content, { ...options, darkTheme: false });
-        if (svg) {
+        const rendered = render(token.content, { ...options, darkTheme: false, idPrefix: `${options?.idPrefix ?? ''}b${idx}-` });
+        if (rendered) {
+          const svg = escapeBraces(rendered);
           if (options?.preview) {
-            const escaped = escapeXml(token.content.trim());
+            const escaped = escapeBraces(escapeXml(token.content.trim()));
             return [
               '<DiagramPreview>',
               `<template #preview>${svg}</template>`,

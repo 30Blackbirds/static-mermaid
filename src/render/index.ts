@@ -5,10 +5,21 @@ import { renderFlowchart } from './flowchart.js';
 import { renderSequence } from './sequence.js';
 import { renderClassDiagram } from './class-diagram.js';
 import { generateDarkModeStyles } from './theme.js';
+import { hash } from '../util/text.js';
 
 export type DiagramKind = 'flowchart' | 'sequence' | 'classDiagram';
 
-export function renderSVG(layout: LayoutResult, kind: DiagramKind, theme: Theme, dark?: Theme): string {
+/**
+ * Give the gradients, shadow and arrowheads ids that no other diagram on the page has. A browser
+ * uses the first element with an id, and draws nothing when that one is hidden.
+ * Labels are left alone: their quotes are escaped, so they never match.
+ */
+function withOwnIds(content: string, idPrefix = ''): string {
+  const own = `${idPrefix}d${hash(content)}-`;
+  return content.replace(/ id="|="url\(#/g, (start) => start + own);
+}
+
+export function renderSVG(layout: LayoutResult, kind: DiagramKind, theme: Theme, dark?: Theme, idPrefix?: string): string {
   let content: string;
 
   switch (kind) {
@@ -18,7 +29,7 @@ export function renderSVG(layout: LayoutResult, kind: DiagramKind, theme: Theme,
   }
 
   const styleBlock = dark ? generateDarkModeStyles(dark) : undefined;
-  return wrap(content, layout.width, layout.height, 20, styleBlock);
+  return wrap(withOwnIds(content, idPrefix), layout.width, layout.height, 20, styleBlock);
 }
 
 export { defaultTheme, darkTheme, darkModeCSS, generateDarkModeStyles, type Theme } from './theme.js';

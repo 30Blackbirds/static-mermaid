@@ -258,6 +258,7 @@ Options:
 - `theme` — partial theme overrides
 - `darkTheme` — dark mode theme overrides, or `false` to disable (default: built-in dark theme for standalone, disabled for VitePress)
 - `flowchart` / `sequence` / `classDiagram` — layout options
+- `idPrefix` — put before the ids in the SVG. Only needed when `render()` gives the same diagram to a page twice
 
 ### `viteDiagramPlugin(options?)`
 
