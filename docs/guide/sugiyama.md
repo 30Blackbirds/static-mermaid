@@ -72,7 +72,7 @@ Three substeps:
 
 ### Initial placement
 
-Nodes in each layer are placed left-to-right with `nodesep` spacing, then centered around the origin.
+Nodes in each layer are placed left-to-right with `nodeSpacing` spacing, then centered around the origin.
 
 ### Median alignment (30 iterations)
 
@@ -82,7 +82,7 @@ After each iteration, resolve overlaps by sliding nodes rightward to maintain mi
 
 ### Y positioning
 
-Compute the maximum node height per rank. Accumulate y-coordinates with `ranksep` spacing between layer edges (not centers). Center each node vertically within its rank.
+Compute the maximum node height per rank. Accumulate y-coordinates with `rankSpacing` spacing between layer edges (not centers). Center each node vertically within its rank.
 
 Finally, shift all coordinates so the top-left is at (0, 0).
 
@@ -118,10 +118,8 @@ Groups are layout-derived, not layout-constraining — children position freely,
 
 | Parameter | Default | Description |
 |-----------|---------|-------------|
-| `nodesep` | 50 | Horizontal spacing between nodes in the same layer |
-| `ranksep` | 50 | Vertical spacing between layers |
-| `marginx` | 20 | Horizontal canvas margin |
-| `marginy` | 20 | Vertical canvas margin |
+| `nodeSpacing` | 60 | Horizontal spacing between nodes in the same layer |
+| `rankSpacing` | 60 | Vertical spacing between layers |
 
 ## Complexity
 

@@ -50,7 +50,7 @@ export function render(source: string, options?: RenderOptions): string | null {
 // Re-export everything for advanced usage
 export * from './parse/index.js';
 export * from './layout/index.js';
-export { renderSVG, defaultTheme, darkTheme, darkModeCSS, measureText, measureNodeSize } from './render/index.js';
+export { renderSVG, defaultTheme, darkTheme, darkModeCSS, generateDarkModeStyles, measureText, measureNodeSize } from './render/index.js';
 export type { Theme } from './render/theme.js';
 export type { DiagramKind } from './render/index.js';
 export type { Point } from './util/math.js';

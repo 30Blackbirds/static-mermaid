@@ -1,6 +1,6 @@
 import DefaultTheme from 'vitepress/theme'
 import DiagramPreview from '../../../src/client/DiagramPreview.vue'
-import './diagram-dark.css'
+import '../../../dist/diagram-dark.css'
 
 export default {
   extends: DefaultTheme,
