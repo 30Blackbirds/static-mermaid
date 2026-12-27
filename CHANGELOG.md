@@ -14,8 +14,8 @@
 
 ### Fixed
 
-- Shapes no longer disappear in Chrome and Edge when another diagram on the page is hidden, for example by its Code tab
-- Text in double braces, such as `{{ name }}`, is shown as it is written. Before, Vue tried to run it
+- Shapes no longer disappear in Chrome, Edge and Firefox when another diagram on the page is hidden, for example by its Code tab
+- Text in double braces, such as `{{ name }}`, is shown as it is written
 - The documentation shows the right option names, `nodeSpacing` and `rankSpacing`, and the colors in use today
 
 Earlier versions are listed under [releases on npm](https://www.npmjs.com/package/vitepress-plugin-mermaid-diagram?activeTab=versions).

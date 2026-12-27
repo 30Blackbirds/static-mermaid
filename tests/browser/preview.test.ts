@@ -31,6 +31,8 @@ describe.each([chromium, firefox, webkit].map((type) => [type.name(), type] as c
   async function open() {
     page = await browser.newPage({ reducedMotion: 'reduce' });
     await page.goto(url, { waitUntil: 'networkidle' });
+    // Pictures are compared, so nothing may move by a part of a pixel.
+    await page.addStyleTag({ content: '.vp-diagram-preview { height: 600px }' });
     return page.locator('.vp-diagram-preview');
   }
 
@@ -52,6 +54,10 @@ describe.each([chromium, firefox, webkit].map((type) => [type.name(), type] as c
     await diagrams.first().getByText('Code', { exact: true }).click();
     await diagrams.first().getByTitle('Fullscreen').click();
     expect((await fullscreen.screenshot()).equals(before)).toBe(true);
+
+    const ids = await page.locator('.vp-dp-preview svg [id], .vp-dp-fs-svg-wrap [id]').evaluateAll((all) => all.map(({ id }) => id));
+    expect(ids.length).toBeGreaterThan(0);
+    expect(new Set(ids).size).toBe(ids.length);
     await page.close();
   });
 });
