@@ -106,9 +106,13 @@ export function layoutSequence(ast: SequenceAST, config: SequenceLayoutConfig = 
         case 'block': {
           currentY += msgSpacing * 0.5;
           const blockStartY = currentY;
+          const dividers: { y: number; label?: string }[] = [];
 
           for (let i = 0; i < stmt.branches.length; i++) {
-            if (i > 0) currentY += 10;
+            if (i > 0) {
+              currentY += msgSpacing * 0.5;
+              dividers.push({ y: currentY, label: stmt.branches[i].label });
+            }
             walk(stmt.branches[i].statements);
           }
 
@@ -122,6 +126,7 @@ export function layoutSequence(ast: SequenceAST, config: SequenceLayoutConfig = 
             x: minX, y: blockStartY, width: maxX - minX, height: currentY - blockStartY,
             label: `${stmt.type}${stmt.label ? ' [' + stmt.label + ']' : ''}`,
             data: stmt,
+            dividers,
           });
           break;
         }

@@ -15,6 +15,7 @@ export default defineConfig({
         { text: 'Class Diagram', link: '/diagrams/class-diagram' },
       ]},
       { text: 'Configuration', link: '/config/' },
+      { text: 'API', link: '/api/' },
     ],
 
     sidebar: {
@@ -45,6 +46,16 @@ export default defineConfig({
           text: 'Configuration',
           items: [
             { text: 'Theme', link: '/config/' },
+            { text: 'API', link: '/api/' },
+          ],
+        },
+      ],
+      '/api/': [
+        {
+          text: 'Configuration',
+          items: [
+            { text: 'Theme', link: '/config/' },
+            { text: 'API', link: '/api/' },
           ],
         },
       ],

@@ -1,84 +1,30 @@
 # static-mermaid
 
+Mermaid diagrams without mermaid.js in the browser. `static-mermaid` draws the diagrams in your Markdown as SVG while the site is built, so readers get a finished picture. For VitePress, Astro, Starlight, Docusaurus, Eleventy, and anything else with markdown-it or remark.
+
 [![npm version](https://img.shields.io/npm/v/static-mermaid)](https://www.npmjs.com/package/static-mermaid)
-[![npm downloads](https://img.shields.io/npm/dm/static-mermaid)](https://www.npmjs.com/package/static-mermaid)
 [![CI](https://github.com/30Blackbirds/static-mermaid/actions/workflows/ci.yml/badge.svg)](https://github.com/30Blackbirds/static-mermaid/actions/workflows/ci.yml)
 [![license](https://img.shields.io/npm/l/static-mermaid)](LICENSE)
 
-Mermaid diagrams at build time, for VitePress, Astro, Docusaurus and more. Write standard Mermaid syntax in fenced code blocks and get static SVG output — no mermaid.js runtime, no browser, no headless Chrome.
+![A Mermaid code block, and below it the flowchart it becomes](https://raw.githubusercontent.com/30Blackbirds/static-mermaid/main/images/flowchart.png)
 
-> This package was called `vitepress-plugin-mermaid-diagram` until version 0.4. To move, install `static-mermaid` and change the name in your imports.
+**[See it live](https://30blackbirds.github.io/static-mermaid/)** · [Documentation](https://30blackbirds.github.io/static-mermaid/guide/getting-started) · [Changelog](CHANGELOG.md)
 
-[Live Demo](https://30blackbirds.github.io/static-mermaid/) | [npm](https://www.npmjs.com/package/static-mermaid) | [GitHub](https://github.com/30Blackbirds/static-mermaid)
+## Why use it
 
-## Features
+- **Nothing to load.** The diagram is part of the page. It does not jump into place, and it is there without JavaScript.
+- **An easy build.** No headless browser and no runtime dependencies.
+- **The syntax you know.** The same `mermaid` code blocks as on GitHub.
+- **Colors with a meaning.** Decisions are amber, start and end are green, and data is purple. You can change all of them, and there is a dark style.
+- **Honest about what it cannot draw.** A diagram it does not understand is shown as code, with a warning in the build.
 
-- **Zero runtime dependencies** — no mermaid.js (1MB+), no D3, no dagre
-- **Build-time rendering** — diagrams become static SVG during your build, not in the browser
-- **Custom Sugiyama layout engine** — from-scratch layered graph layout, replaces dagre entirely
-- **Mermaid-compatible syntax** — uses the same fenced code blocks your team already knows
-- **Semantic theming** — decision nodes get amber, terminals get green, data gets purple
-- **Dark mode** — built-in dark theme with CSS class overrides, works with VitePress theme switching
-- **Preview component** — optional DiagramPreview with code view, fullscreen, pan & zoom
-- **Multiline labels** — use `\n` in node labels for multi-line text via `<tspan>`
-- **Not only VitePress** — also for Astro, Docusaurus, Eleventy, and others with remark, MDX or markdown-it
-- **TypeScript-first** — fully typed API with exported types for everything
+It draws flowcharts, sequence diagrams and class diagrams. If you need other kinds, such as Gantt or pie charts, use mermaid.js.
 
-### Supported diagrams
-
-| Diagram | Syntax | Features |
-| ------- | ------ | -------- |
-| Flowchart | `graph TD`, `graph LR` | 10 shapes, 4 edge styles, 4 arrow types, subgraphs, all directions |
-| Sequence | `sequenceDiagram` | Participants, actors, messages, notes, alt/opt/loop/par/critical/break |
-| Class | `classDiagram` | Attributes, methods, visibility, generics, annotations, namespaces, 6 relationship types |
-
-### Supported flowchart shapes
-
-| Shape | Syntax | Theme color |
-| ----- | ------ | ----------- |
-| Rectangle | `[text]` | Blue (process) |
-| Rounded | `(text)` | Blue (process) |
-| Diamond | `{text}` | Amber (decision) |
-| Circle | `((text))` | Green (terminal) |
-| Stadium | `([text])` | Green (terminal) |
-| Hexagon | `{{text}}` | Blue (process) |
-| Subroutine | `[[text]]` | Blue (process) |
-| Cylinder | `[(text)]` | Purple (data) |
-| Parallelogram | `[/text/]` | Purple (data) |
-| Double circle | `(((text)))` | Green (terminal) |
-
-## Install
+## Quick start with VitePress
 
 ```bash
 npm install static-mermaid
 ```
-
-## Setup
-
-### VitePress config
-
-```ts
-// .vitepress/config.ts
-import { defineConfig } from 'vitepress'
-import { diagramPlugin } from 'static-mermaid'
-
-export default defineConfig({
-  markdown: {
-    config(md) {
-      md.use(diagramPlugin)
-    },
-  },
-})
-```
-
-Using Astro, Docusaurus, Eleventy or something else with remark or MDX? See
-[Other site generators](https://30blackbirds.github.io/static-mermaid/guide/other-generators).
-
-Any fenced code block with the language `mermaid` or `diagram` is rendered to static SVG at build time. The output is wrapped in a `<div class="vp-diagram">` with responsive inline styles.
-
-### With preview component (recommended)
-
-Enable `preview: true` for an interactive diagram viewer with tabs (Preview/Code), fullscreen mode, and pan & zoom:
 
 ```ts
 // .vitepress/config.ts
@@ -94,8 +40,6 @@ export default defineConfig({
 })
 ```
 
-Then register the component and import dark mode CSS in your theme:
-
 ```ts
 // .vitepress/theme/index.ts
 import DefaultTheme from 'vitepress/theme'
@@ -110,179 +54,108 @@ export default {
 }
 ```
 
-The DiagramPreview component provides:
-- **Preview / Code tabs** — switch between rendered diagram and source
-- **Fullscreen** — open diagram in a full-screen overlay
-- **Pan & zoom** — scroll to zoom (0.1x–10x), drag to pan, reset button
-- **Keyboard** — in fullscreen: `+` and `-` to zoom, arrow keys to pan, `0` to reset, Esc to close
+`preview: true` gives each diagram a tab with its code, and a fullscreen view with zoom. Leave it out, together with the component, if you only want the picture.
 
-### Dark mode
+## Use it with something else
 
-Import the pre-built CSS file for automatic dark mode support:
+| You use | Import | Setup |
+| ------- | ------ | ----- |
+| Astro and Starlight | `satteriDiagram` from `static-mermaid/satteri` | [Astro](https://30blackbirds.github.io/static-mermaid/guide/other-generators#astro) |
+| Docusaurus | `remarkDiagram` from `static-mermaid/remark` | [Docusaurus](https://30blackbirds.github.io/static-mermaid/guide/other-generators#docusaurus) |
+| Eleventy | `diagramPlugin` from `static-mermaid` | [Eleventy](https://30blackbirds.github.io/static-mermaid/guide/other-generators#eleventy) |
+| remark or MDX | `remarkDiagram` from `static-mermaid/remark` | `remarkPlugins: [remarkDiagram]` |
+| markdown-it | `diagramPlugin` from `static-mermaid` | `md.use(diagramPlugin)` |
+| Your own code | `render` from `static-mermaid` | [See below](#use-it-in-your-own-code) |
 
-```ts
-import 'static-mermaid/diagram-dark.css'
-```
+## What you can draw
 
-Or generate custom dark mode CSS programmatically:
+### Flowcharts
 
-```ts
-import { darkTheme, generateDarkModeStyles } from 'static-mermaid'
-
-const css = generateDarkModeStyles({ ...darkTheme, processFill: '#1e293b' })
-```
-
-### With theme and layout options
-
-```ts
-md.use(diagramPlugin, {
-  theme: {
-    processFill: '#dbeafe',
-    processStroke: '#3b82f6',
-    decisionFill: '#fef3c7',
-    decisionStroke: '#f59e0b',
-    fontSize: 13,
-  },
-  flowchart: {
-    nodeSpacing: 60,
-    rankSpacing: 80,
-  },
-})
-```
-
-## Usage
-
-### Flowchart
-
-````md
-```mermaid
-graph TD
-  A[Start] --> B{Decision}
-  B -->|Yes| C((Done))
-  B -->|No| D[/Load Data/]
-  D --> B
-```
-````
-
-Edges support solid (`-->`), dotted (`-.->`), and thick (`==>`), with labels (`-->|label|`) and arrow types (arrow, open, circle, cross). Subgraphs group related nodes:
+Ten shapes, solid, dotted and thick lines, labels, groups and all four directions. The picture at the top comes from this:
 
 ````md
 ```mermaid
 graph LR
-  subgraph Backend
-    API[REST API] --> DB[(Database)]
-  end
-  subgraph Frontend
-    UI[Web App] --> API
-  end
+  A([Order received]) --> B{In stock?}
+  B -->|Yes| C[Pack the order]
+  B -->|No| D[Order more]
+  D --> C
+  C --> E[(Update stock)]
+  E --> F([Shipped])
 ```
 ````
 
-### Sequence diagram
+[More about flowcharts](https://30blackbirds.github.io/static-mermaid/diagrams/flowchart)
+
+### Sequence diagrams
+
+Participants and actors, notes, activation, and blocks such as `alt`, `loop` and `par`.
 
 ````md
 ```mermaid
 sequenceDiagram
-  participant C as Client
-  participant S as Server
-  participant DB as Database
-  C->>S: POST /login
-  S->>DB: SELECT user
-  DB-->>S: user row
+  actor U as User
+  participant W as Website
+  participant A as API
+  U->>W: Sign in
+  W->>A: POST /login
   alt valid
-    S-->>C: 200 OK
+    A-->>W: 200 OK
+    W-->>U: Welcome back
   else invalid
-    S-->>C: 401 Unauthorized
+    A-->>W: 401 Unauthorized
+    W-->>U: Try again
   end
-  Note over C,S: Connection closed
 ```
 ````
 
-Supports `participant` (box) and `actor` (stick figure), solid and dotted messages, notes (`Note left of`, `Note right of`, `Note over`), and combined fragments (`alt/else`, `opt`, `loop`, `par`, `critical`, `break`).
+![A sequence diagram with a user, a website and an API, and an alt block with two outcomes](https://raw.githubusercontent.com/30Blackbirds/static-mermaid/main/images/sequence.png)
 
-### Class diagram
+[More about sequence diagrams](https://30blackbirds.github.io/static-mermaid/diagrams/sequence)
+
+### Class diagrams
+
+Attributes and methods with visibility, generics, annotations, namespaces, and all six kinds of relationship.
 
 ````md
 ```mermaid
 classDiagram
-  namespace Models {
-    class Animal {
-      <<abstract>>
-      +String name
-      #int age
-      +makeSound()* void
-    }
-    class Dog {
-      +fetch() void
-    }
+  class Instrument {
+    <<abstract>>
+    +String name
+    +play()* void
   }
-  Animal <|-- Dog : extends
-  Animal "1" --> "*" Food
+  class Guitar {
+    -int strings
+    +tune() void
+  }
+  class Band {
+    +String name
+    +perform() void
+  }
+  Instrument <|-- Guitar
+  Band "1" o-- "*" Instrument : plays
 ```
 ````
 
-Supports visibility modifiers (`+` public, `-` private, `#` protected, `~` internal), generics (`class List~T~`), annotations (`<<interface>>`, `<<abstract>>`, `<<enum>>`), and all relationship types: inheritance (`<|--`), composition (`*--`), aggregation (`o--`), association (`-->`), dependency (`..>`), realization (`..|>`), with cardinality labels.
+![A class diagram where Guitar extends Instrument, and a Band has many instruments](https://raw.githubusercontent.com/30Blackbirds/static-mermaid/main/images/class.png)
 
-### Vite plugin for `.mmd` files
+[More about class diagrams](https://30blackbirds.github.io/static-mermaid/diagrams/class-diagram)
 
-Import `.mmd` files directly as SVG strings in Vue components:
+The [syntax reference](https://30blackbirds.github.io/static-mermaid/guide/mermaid-syntax) lists everything that is supported, and what is not.
+
+## Make it yours
 
 ```ts
-// .vitepress/config.ts
-import { viteDiagramPlugin } from 'static-mermaid'
-
-export default defineConfig({
-  vite: {
-    plugins: [viteDiagramPlugin()],
-  },
+md.use(diagramPlugin, {
+  theme: { processFill: '#dbeafe', processStroke: '#3b82f6', fontSize: 13 },
+  flowchart: { nodeSpacing: 60, rankSpacing: 80 },
 })
 ```
 
-```vue
-<script setup>
-import diagram from './architecture.mmd'
-</script>
+The [configuration guide](https://30blackbirds.github.io/static-mermaid/config/) has every color and distance with its default. For dark mode, import `static-mermaid/diagram-dark.css`. It follows the class `dark` and `data-theme="dark"`.
 
-<template>
-  <div v-html="diagram" />
-</template>
-```
-
-## Configuration
-
-All theme colors and layout options, with their defaults, are listed in the
-[configuration guide](https://30blackbirds.github.io/static-mermaid/config/).
-
-## API
-
-### `diagramPlugin(md, options?)`
-
-markdown-it plugin. Renders `mermaid` and `diagram` fenced code blocks to static SVG.
-
-Options:
-- `preview` — wrap output in `<DiagramPreview>` component with tabs and fullscreen (default: `false`)
-- `theme` — partial theme overrides
-- `darkTheme` — dark mode theme overrides, or `false` to disable (default: built-in dark theme for standalone, disabled for VitePress)
-- `flowchart` / `sequence` / `classDiagram` — layout options
-- `lenient` — draw a diagram even when parts of it are not understood, and leave those parts out (default: `false`, which shows the code block instead)
-- `onSkipped` — called with the lines that are not understood (default: a warning in the build)
-- `idPrefix` — put before the ids in the SVG. Only needed when `render()` gives the same diagram to a page twice
-
-### `remarkDiagram(options?)` and `satteriDiagram(options?)`
-
-The same for remark, from `static-mermaid/remark`, and for Sätteri, the Markdown
-parser in Astro, from `static-mermaid/satteri`. Both work in MDX too. They take the
-options above, but not `preview` and `darkTheme`.
-
-### `viteDiagramPlugin(options?)`
-
-Vite plugin. Transforms `.mmd` file imports into SVG string exports. The build stops at a diagram that
-is not understood, unless `lenient` is set.
-
-### `render(source, options?)`
-
-Core render function. Parses Mermaid syntax and returns an SVG string, or `null` if the
-diagram type or a part of the diagram is not understood.
+## Use it in your own code
 
 ```ts
 import { render } from 'static-mermaid'
@@ -290,67 +163,15 @@ import { render } from 'static-mermaid'
 const svg = render('graph TD\n  A --> B')
 ```
 
-### Parsers (advanced)
+You get the SVG as a string, or `null` if the diagram is not understood. There is also a Vite plugin for `.mmd` files. See the [API reference](https://30blackbirds.github.io/static-mermaid/api/).
 
-```ts
-import {
-  parseFlowchart,
-  parseSequence,
-  parseClassDiagram,
-  detectDiagramType,
-} from 'static-mermaid'
+## Coming from vitepress-plugin-mermaid-diagram?
 
-const ast = parseFlowchart('graph TD\n  A --> B')
-```
+This is the same package with a new name. Install `static-mermaid`, and change the name in your imports.
 
-### Layout (advanced)
+## Contributing
 
-```ts
-import {
-  layoutFlowchart,
-  layoutSequence,
-  layoutClassDiagram,
-  renderSVG,
-  defaultTheme,
-} from 'static-mermaid'
-
-const layout = layoutFlowchart(ast, { nodeSpacing: 80 })
-const svg = renderSVG(layout, 'flowchart', defaultTheme)
-```
-
-## How it works
-
-1. VitePress processes your markdown through markdown-it
-2. The plugin intercepts fenced code blocks tagged `mermaid` or `diagram`
-3. A custom parser converts the Mermaid syntax into an AST
-4. A Sugiyama layout engine (6-phase pipeline) positions all nodes and edges
-5. An SVG renderer generates a static SVG string
-6. The SVG is inserted into the HTML — no JavaScript is sent to the browser
-
-### Sugiyama layout pipeline
-
-| Phase | Algorithm | Purpose |
-| ----- | --------- | ------- |
-| 1 | DFS back-edge reversal | Remove cycles to ensure a DAG |
-| 2 | Kahn's topological sort + longest path | Assign vertical ranks |
-| 3 | Dummy node insertion | Handle edges spanning multiple ranks |
-| 4 | Barycenter heuristic | Minimize edge crossings |
-| 5 | Median alignment + spacing | Assign x/y coordinates |
-| 6 | Dummy removal + bend points | Clean up edge routing |
-
-## Styling
-
-The rendered SVGs are wrapped in `<div class="vp-diagram">` with inline responsive styles (centering, `max-width: 100%`, overflow scroll). No external CSS is required for basic usage.
-
-For dark mode, import the pre-built CSS:
-
-```ts
-import 'static-mermaid/diagram-dark.css'
-```
-
-Or write your own overrides using the CSS classes on SVG elements (`vp-d-process`, `vp-d-decision`, `vp-d-terminal`, `vp-d-data`, `vp-d-node-text`, `vp-d-edge`, etc.).
-
-## Contributors
+Ideas, bug reports and pull requests are welcome in the [issues](https://github.com/30Blackbirds/static-mermaid/issues). Have a look at [markdown-swatches](https://github.com/30Blackbirds/markdown-swatches) if your pages need colors too.
 
 <!-- ALL-CONTRIBUTORS-LIST:START -->
 <table>
@@ -362,4 +183,4 @@ Or write your own overrides using the CSS classes on SVG elements (`vp-d-process
 
 ## License
 
-MIT
+[MIT](LICENSE)

@@ -10,6 +10,15 @@ const BLOCK_LABEL_PADDING = 16;
 const BLOCK_LABEL_HEIGHT = 20;
 const SHADOW = 'url(#shadow)';
 
+/** The text for a part of a block, with a background since the lifelines would go through it */
+function condition(label: string, x: number, y: number, theme: Theme): string {
+  const { width } = measureLabelSize(label);
+  return [
+    rect(x, y + 2, width, BLOCK_LABEL_HEIGHT - 4, { fill: theme.edgeLabelBg, stroke: 'none', rx: 3, cssClass: 'vp-d-edge-label-bg' }),
+    text(x + 4, y + 14, label, { fill: theme.blockLabelColor, fontSize: 11, textAnchor: 'start', dominantBaseline: 'auto', cssClass: 'vp-d-block-label' }),
+  ].join('\n');
+}
+
 export function renderSequence(layout: LayoutResult, theme: Theme): string {
   const gradColors = [theme.participantFill, theme.noteFill, theme.blockLabelFill];
   const out: string[] = [defs([arrowDefs(theme), shadowFilter(), nodeGradientDefs(gradColors)].join('\n'))];
@@ -33,12 +42,12 @@ export function renderSequence(layout: LayoutResult, theme: Theme): string {
 
     if (group.label && group.label !== block.type) {
       const cond = group.label.replace(/^[^\[]*\[/, '').replace(/\]$/, '');
-      if (cond) {
-        // The lifelines would go through the text
-        const { width } = measureLabelSize(cond);
-        out.push(rect(group.x + labelW + 4, group.y + 2, width, BLOCK_LABEL_HEIGHT - 4, { fill: theme.edgeLabelBg, stroke: 'none', rx: 3, cssClass: 'vp-d-edge-label-bg' }));
-        out.push(text(group.x + labelW + 8, group.y + 14, cond, { fill: theme.blockLabelColor, fontSize: 11, textAnchor: 'start', dominantBaseline: 'auto', cssClass: 'vp-d-block-label' }));
-      }
+      if (cond) out.push(condition(cond, group.x + labelW + 4, group.y, theme));
+    }
+
+    for (const { y, label } of group.dividers ?? []) {
+      out.push(line(group.x, y, group.x + group.width, y, { stroke: theme.blockStroke, strokeWidth: 1, strokeDasharray: '4,4', cssClass: 'vp-d-block' }));
+      if (label) out.push(condition(label, group.x + 4, y, theme));
     }
   }
 
