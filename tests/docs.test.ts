@@ -8,7 +8,7 @@ const readme = readFileSync('README.md', 'utf8');
 describe('documentation', () => {
   it('imports the plugins for other generators from where they are', async () => {
     const page = readFileSync('docs/guide/other-generators.md', 'utf8');
-    const imports = [...page.matchAll(/import \{ (\w+) \} from 'vitepress-plugin-mermaid-diagram(?:\/(\w+))?'/g)];
+    const imports = [...page.matchAll(/import \{ (\w+) \} from 'static-mermaid(?:\/(\w+))?'/g)];
     expect(new Set(imports.map(([, name]) => name))).toEqual(new Set(['diagramPlugin', 'remarkDiagram', 'satteriDiagram']));
     for (const [, name, entry = 'index'] of imports) {
       expect(await import(`../src/${entry}.ts`), name).toHaveProperty(name);
@@ -35,7 +35,7 @@ describe('documentation', () => {
   });
 
   it('only imports what the package exports', () => {
-    const imports = [...(guide + readme).matchAll(/import \{([^}]+)\} from 'vitepress-plugin-mermaid-diagram'/g)];
+    const imports = [...(guide + readme).matchAll(/import \{([^}]+)\} from 'static-mermaid'/g)];
     const names = imports.flatMap(([, list]) => list.split(',').map((name) => name.trim()).filter(Boolean));
     expect(names).toContain('generateDarkModeStyles');
     for (const name of names) {

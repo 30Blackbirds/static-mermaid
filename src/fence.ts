@@ -3,7 +3,7 @@ import { render, type RenderOptions } from './diagram.js';
 /** What the adapters for Markdown parsers (markdown-it, remark, Sätteri) have in common */
 
 function warn(lines: string[]): void {
-  console.warn(`[vitepress-plugin-mermaid-diagram] Not understood in a diagram:\n${lines.map((line) => `  ${line}`).join('\n')}`);
+  console.warn(`[static-mermaid] Not understood in a diagram:\n${lines.map((line) => `  ${line}`).join('\n')}`);
 }
 
 /** Whether a code block with this language is a diagram */

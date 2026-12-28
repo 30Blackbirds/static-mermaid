@@ -231,7 +231,7 @@ export function generateDarkModeStyles(theme: Theme): string {
  * @example
  * ```ts
  * // .vitepress/theme/index.ts
- * import { darkModeCSS } from 'vitepress-plugin-mermaid-diagram';
+ * import { darkModeCSS } from 'static-mermaid';
  * ```
  */
 export const darkModeCSS: string = generateDarkModeStyles(darkTheme);

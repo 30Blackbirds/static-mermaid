@@ -73,7 +73,7 @@ All parsing, layout calculation, and SVG rendering happens when VitePress builds
 
 ## Compared to mermaid.js
 
-| | vitepress-plugin-mermaid-diagram | mermaid.js |
+| | static-mermaid | mermaid.js |
 |---|---|---|
 | Rendering | Build-time (server) | Client-side (browser) |
 | Bundle size | ~60 KB | ~2 MB |

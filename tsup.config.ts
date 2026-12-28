@@ -9,7 +9,7 @@ export default defineConfig({
   clean: true,
   external: ['markdown-it'],
   onSuccess() {
-    const css = `/* Auto-generated dark mode styles for vitepress-plugin-mermaid-diagram */
+    const css = `/* Auto-generated dark mode styles for static-mermaid */
 /* Import this in your VitePress theme to enable dark mode support */
 
 .vp-diagram {

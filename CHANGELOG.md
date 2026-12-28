@@ -1,15 +1,16 @@
 # Changelog
 
-## Unreleased
+## 0.5.0 - 2026-12-28
 
 ### Added
 
-- `remarkDiagram`, from `vitepress-plugin-mermaid-diagram/remark`, for Docusaurus and others with remark or MDX
-- `satteriDiagram`, from `vitepress-plugin-mermaid-diagram/satteri`, for Astro 7
+- `remarkDiagram`, from `static-mermaid/remark`, for Docusaurus and others with remark or MDX
+- `satteriDiagram`, from `static-mermaid/satteri`, for Astro 7
 - A guide for [other site generators](https://30blackbirds.github.io/vitepress-plugin-diagram/guide/other-generators)
 
 ### Changed
 
+- The package has a new name, `static-mermaid`, since it is not only for VitePress. Install it instead of `vitepress-plugin-mermaid-diagram` and change the name in your imports. Nothing else is different
 - Dark mode also works when the page has `data-theme="dark"`, as in Docusaurus and Starlight
 - `markdown-it` is an optional peer dependency, since the new plugins do not use it
 

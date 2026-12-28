@@ -1,13 +1,15 @@
-# vitepress-plugin-mermaid-diagram
+# static-mermaid
 
-[![npm version](https://img.shields.io/npm/v/vitepress-plugin-mermaid-diagram)](https://www.npmjs.com/package/vitepress-plugin-mermaid-diagram)
-[![npm downloads](https://img.shields.io/npm/dm/vitepress-plugin-mermaid-diagram)](https://www.npmjs.com/package/vitepress-plugin-mermaid-diagram)
+[![npm version](https://img.shields.io/npm/v/static-mermaid)](https://www.npmjs.com/package/static-mermaid)
+[![npm downloads](https://img.shields.io/npm/dm/static-mermaid)](https://www.npmjs.com/package/static-mermaid)
 [![CI](https://github.com/30Blackbirds/vitepress-plugin-diagram/actions/workflows/ci.yml/badge.svg)](https://github.com/30Blackbirds/vitepress-plugin-diagram/actions/workflows/ci.yml)
-[![license](https://img.shields.io/npm/l/vitepress-plugin-mermaid-diagram)](LICENSE)
+[![license](https://img.shields.io/npm/l/static-mermaid)](LICENSE)
 
-Build-time Mermaid diagram renderer for VitePress. Write standard Mermaid syntax in fenced code blocks and get static SVG output — no mermaid.js runtime, no browser, no headless Chrome.
+Mermaid diagrams at build time, for VitePress, Astro, Docusaurus and more. Write standard Mermaid syntax in fenced code blocks and get static SVG output — no mermaid.js runtime, no browser, no headless Chrome.
 
-[Live Demo](https://30blackbirds.github.io/vitepress-plugin-diagram/) | [npm](https://www.npmjs.com/package/vitepress-plugin-mermaid-diagram) | [GitHub](https://github.com/30Blackbirds/vitepress-plugin-diagram)
+> This package was called `vitepress-plugin-mermaid-diagram` until version 0.4. To move, install `static-mermaid` and change the name in your imports.
+
+[Live Demo](https://30blackbirds.github.io/vitepress-plugin-diagram/) | [npm](https://www.npmjs.com/package/static-mermaid) | [GitHub](https://github.com/30Blackbirds/vitepress-plugin-diagram)
 
 ## Features
 
@@ -48,7 +50,7 @@ Build-time Mermaid diagram renderer for VitePress. Write standard Mermaid syntax
 ## Install
 
 ```bash
-npm install vitepress-plugin-mermaid-diagram
+npm install static-mermaid
 ```
 
 ## Setup
@@ -58,7 +60,7 @@ npm install vitepress-plugin-mermaid-diagram
 ```ts
 // .vitepress/config.ts
 import { defineConfig } from 'vitepress'
-import { diagramPlugin } from 'vitepress-plugin-mermaid-diagram'
+import { diagramPlugin } from 'static-mermaid'
 
 export default defineConfig({
   markdown: {
@@ -81,7 +83,7 @@ Enable `preview: true` for an interactive diagram viewer with tabs (Preview/Code
 ```ts
 // .vitepress/config.ts
 import { defineConfig } from 'vitepress'
-import { diagramPlugin } from 'vitepress-plugin-mermaid-diagram'
+import { diagramPlugin } from 'static-mermaid'
 
 export default defineConfig({
   markdown: {
@@ -97,8 +99,8 @@ Then register the component and import dark mode CSS in your theme:
 ```ts
 // .vitepress/theme/index.ts
 import DefaultTheme from 'vitepress/theme'
-import DiagramPreview from 'vitepress-plugin-mermaid-diagram/DiagramPreview.vue'
-import 'vitepress-plugin-mermaid-diagram/diagram-dark.css'
+import DiagramPreview from 'static-mermaid/DiagramPreview.vue'
+import 'static-mermaid/diagram-dark.css'
 
 export default {
   extends: DefaultTheme,
@@ -119,13 +121,13 @@ The DiagramPreview component provides:
 Import the pre-built CSS file for automatic dark mode support:
 
 ```ts
-import 'vitepress-plugin-mermaid-diagram/diagram-dark.css'
+import 'static-mermaid/diagram-dark.css'
 ```
 
 Or generate custom dark mode CSS programmatically:
 
 ```ts
-import { darkTheme, generateDarkModeStyles } from 'vitepress-plugin-mermaid-diagram'
+import { darkTheme, generateDarkModeStyles } from 'static-mermaid'
 
 const css = generateDarkModeStyles({ ...darkTheme, processFill: '#1e293b' })
 ```
@@ -227,7 +229,7 @@ Import `.mmd` files directly as SVG strings in Vue components:
 
 ```ts
 // .vitepress/config.ts
-import { viteDiagramPlugin } from 'vitepress-plugin-mermaid-diagram'
+import { viteDiagramPlugin } from 'static-mermaid'
 
 export default defineConfig({
   vite: {
@@ -268,8 +270,8 @@ Options:
 
 ### `remarkDiagram(options?)` and `satteriDiagram(options?)`
 
-The same for remark, from `vitepress-plugin-mermaid-diagram/remark`, and for Sätteri, the Markdown
-parser in Astro, from `vitepress-plugin-mermaid-diagram/satteri`. Both work in MDX too. They take the
+The same for remark, from `static-mermaid/remark`, and for Sätteri, the Markdown
+parser in Astro, from `static-mermaid/satteri`. Both work in MDX too. They take the
 options above, but not `preview` and `darkTheme`.
 
 ### `viteDiagramPlugin(options?)`
@@ -283,7 +285,7 @@ Core render function. Parses Mermaid syntax and returns an SVG string, or `null`
 diagram type or a part of the diagram is not understood.
 
 ```ts
-import { render } from 'vitepress-plugin-mermaid-diagram'
+import { render } from 'static-mermaid'
 
 const svg = render('graph TD\n  A --> B')
 ```
@@ -296,7 +298,7 @@ import {
   parseSequence,
   parseClassDiagram,
   detectDiagramType,
-} from 'vitepress-plugin-mermaid-diagram'
+} from 'static-mermaid'
 
 const ast = parseFlowchart('graph TD\n  A --> B')
 ```
@@ -310,7 +312,7 @@ import {
   layoutClassDiagram,
   renderSVG,
   defaultTheme,
-} from 'vitepress-plugin-mermaid-diagram'
+} from 'static-mermaid'
 
 const layout = layoutFlowchart(ast, { nodeSpacing: 80 })
 const svg = renderSVG(layout, 'flowchart', defaultTheme)
@@ -343,7 +345,7 @@ The rendered SVGs are wrapped in `<div class="vp-diagram">` with inline responsi
 For dark mode, import the pre-built CSS:
 
 ```ts
-import 'vitepress-plugin-mermaid-diagram/diagram-dark.css'
+import 'static-mermaid/diagram-dark.css'
 ```
 
 Or write your own overrides using the CSS classes on SVG elements (`vp-d-process`, `vp-d-decision`, `vp-d-terminal`, `vp-d-data`, `vp-d-node-text`, `vp-d-edge`, etc.).

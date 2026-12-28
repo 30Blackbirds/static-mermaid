@@ -5,7 +5,7 @@ This page is for VitePress. There is another one for [Astro, Docusaurus, Elevent
 ## Installation
 
 ```bash
-npm install vitepress-plugin-mermaid-diagram
+npm install static-mermaid
 ```
 
 ## Basic setup
@@ -15,7 +15,7 @@ Add the plugin to your VitePress config:
 ```ts
 // .vitepress/config.ts
 import { defineConfig } from 'vitepress';
-import { diagramPlugin } from 'vitepress-plugin-mermaid-diagram';
+import { diagramPlugin } from 'static-mermaid';
 
 export default defineConfig({
   markdown: {
@@ -33,7 +33,7 @@ Enable `preview: true` for an interactive diagram viewer with code tabs, fullscr
 ```ts
 // .vitepress/config.ts
 import { defineConfig } from 'vitepress';
-import { diagramPlugin } from 'vitepress-plugin-mermaid-diagram';
+import { diagramPlugin } from 'static-mermaid';
 
 export default defineConfig({
   markdown: {
@@ -49,8 +49,8 @@ Then register the component and import dark mode CSS in your theme:
 ```ts
 // .vitepress/theme/index.ts
 import DefaultTheme from 'vitepress/theme'
-import DiagramPreview from 'vitepress-plugin-mermaid-diagram/DiagramPreview.vue'
-import 'vitepress-plugin-mermaid-diagram/diagram-dark.css'
+import DiagramPreview from 'static-mermaid/DiagramPreview.vue'
+import 'static-mermaid/diagram-dark.css'
 
 export default {
   extends: DefaultTheme,
@@ -102,7 +102,7 @@ You can also import `.mmd` files directly:
 
 ```ts
 // .vitepress/config.ts
-import { viteDiagramPlugin } from 'vitepress-plugin-mermaid-diagram';
+import { viteDiagramPlugin } from 'static-mermaid';
 
 export default defineConfig({
   vite: {
@@ -124,7 +124,7 @@ import diagram from './architecture.mmd'
 ## Standalone API
 
 ```ts
-import { render } from 'vitepress-plugin-mermaid-diagram';
+import { render } from 'static-mermaid';
 
 const svg = render(`graph TD
   A --> B --> C
