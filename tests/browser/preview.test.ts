@@ -10,7 +10,7 @@ beforeAll(async () => {
   server = await preview({
     configFile: false,
     root: 'docs/.vitepress',
-    base: '/vitepress-plugin-diagram/',
+    base: '/static-mermaid/',
     preview: { port: 0, host: '127.0.0.1' },
   });
   url = `${server.resolvedUrls!.local[0]}diagrams/flowchart.html`;

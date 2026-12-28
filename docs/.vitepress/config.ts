@@ -4,7 +4,7 @@ import { diagramPlugin } from '../../src/index';
 export default defineConfig({
   title: 'static-mermaid',
   description: 'Build-time Mermaid-compatible diagram renderer — no mermaid.js required',
-  base: '/vitepress-plugin-diagram/',
+  base: '/static-mermaid/',
 
   themeConfig: {
     nav: [

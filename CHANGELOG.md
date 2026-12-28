@@ -1,12 +1,18 @@
 # Changelog
 
+## 0.5.1 - 2026-12-28
+
+### Changed
+
+- The repository and the documentation have moved to [30Blackbirds/static-mermaid](https://github.com/30Blackbirds/static-mermaid) and [30blackbirds.github.io/static-mermaid](https://30blackbirds.github.io/static-mermaid/). The code is the same as in 0.5.0
+
 ## 0.5.0 - 2026-12-28
 
 ### Added
 
 - `remarkDiagram`, from `static-mermaid/remark`, for Docusaurus and others with remark or MDX
 - `satteriDiagram`, from `static-mermaid/satteri`, for Astro 7
-- A guide for [other site generators](https://30blackbirds.github.io/vitepress-plugin-diagram/guide/other-generators)
+- A guide for [other site generators](https://30blackbirds.github.io/static-mermaid/guide/other-generators)
 
 ### Changed
 
@@ -42,7 +48,7 @@
 - Edges, arrowheads, lifelines, some borders and the header of classes are darker, so that they are easier to see. Set `edgeColor`, `arrowColor` and `classHeaderFill` to get the old look: `#8fa3b0`, `#8fa3b0` and `#2a9d8f`
 - `.mmd` files that are not understood stop the build with a message about the lines
 - Diagrams with more than 500 edges, 50,000 characters, or 2,000 characters in a line are not drawn
-- The project has moved to [30Blackbirds](https://github.com/30Blackbirds/vitepress-plugin-diagram)
+- The project has moved to [30Blackbirds](https://github.com/30Blackbirds/static-mermaid)
 - `vite` and `vue` are listed as optional peer dependencies, since the Vite plugin and the preview component use them
 
 ### Fixed
