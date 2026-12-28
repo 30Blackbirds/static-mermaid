@@ -1,5 +1,6 @@
 import type { LayoutResult } from '../layout/types.js';
 import type { ClassDef, ClassRelationship, Visibility } from '../parse/class-diagram.js';
+import { classTitle } from '../parse/class-diagram.js';
 import type { Theme } from './theme.js';
 import { rect, line, text, path, defs, arrowDefs, shadowFilter, nodeGradientDefs, gradientFill } from './svg.js';
 import { LABEL_FONT_SIZE, measureLabelSize } from './measure.js';
@@ -75,9 +76,7 @@ export function renderClassDiagram(layout: LayoutResult, theme: Theme): string {
     if (cls.annotation) out.push(text(node.x, y + pad + 6, `\u00AB${cls.annotation}\u00BB`, { fill: theme.classHeaderTextColor, fontSize: 11, cssClass: 'vp-d-class-header-text' }));
 
     // class name
-    let nameLabel = cls.id;
-    if (cls.generic) nameLabel += `~${cls.generic}~`;
-    out.push(text(node.x, cy + lineH / 2, nameLabel, { fill: theme.classHeaderTextColor, fontSize: 14, fontWeight: 'bold', fontFamily: theme.fontFamily, cssClass: 'vp-d-class-header-text' }));
+    out.push(text(node.x, cy + lineH / 2, classTitle(cls), { fill: theme.classHeaderTextColor, fontSize: 14, fontWeight: 'bold', fontFamily: theme.fontFamily, cssClass: 'vp-d-class-header-text' }));
     cy += lineH;
 
     // separator + attributes

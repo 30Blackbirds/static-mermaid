@@ -17,16 +17,30 @@ export interface RenderOptions {
   preview?: boolean;
   /** Put before the ids in the SVG. Only needed when the same diagram is on a page twice. */
   idPrefix?: string;
+  /** Draw a diagram even when parts of it are not understood, and leave those parts out. Default: `false`. */
+  lenient?: boolean;
+  /** Called with the lines that are not understood. `diagramPlugin` writes a warning by default. */
+  onSkipped?: (lines: string[]) => void;
   flowchart?: FlowchartLayoutConfig;
   sequence?: SequenceLayoutConfig;
   classDiagram?: ClassLayoutConfig;
 }
 
+/** Far more than anyone can read in one diagram, and little enough to be quick */
+const MAX_LENGTH = 50_000;
+/** The same as in Mermaid */
+const MAX_EDGES = 500;
+
 /**
  * Parse Mermaid-compatible source and render to an SVG string.
- * Returns `null` if the diagram type is not recognized.
+ * Returns `null` if the diagram type or a part of the diagram is not understood. Nothing is
+ * left out without a word: see `lenient` and `onSkipped`.
  */
 export function render(source: string, options?: RenderOptions): string | null {
+  if (source.length > MAX_LENGTH || /[^\n]{2001}/.test(source)) {
+    options?.onSkipped?.(['The diagram is too long']);
+    return null;
+  }
   const type = detectDiagramType(source);
   if (!type) return null;
 
@@ -35,12 +49,32 @@ export function render(source: string, options?: RenderOptions): string | null {
     const dark: Theme | undefined = options?.darkTheme === false
       ? undefined
       : { ...defaultDarkTheme, ...(typeof options?.darkTheme === 'object' ? options.darkTheme : {}) };
+    /** Stops a diagram that would lack something, or that is too big */
+    const accept = <T extends { skipped: string[] }>(ast: T, edges: unknown[] = []): T => {
+      if (edges.length > MAX_EDGES) {
+        options?.onSkipped?.([`The diagram has more than ${MAX_EDGES} edges`]);
+        throw new Error('Too many edges');
+      }
+      if (ast.skipped.length > 0) {
+        options?.onSkipped?.(ast.skipped);
+        if (!options?.lenient) throw new Error(`Not understood: ${ast.skipped[0]}`);
+      }
+      return ast;
+    };
     let layout: LayoutResult;
 
     switch (type) {
-      case 'flowchart':    layout = layoutFlowchart(parseFlowchart(source), options?.flowchart); break;
-      case 'sequence':     layout = layoutSequence(parseSequence(source), options?.sequence); break;
-      case 'classDiagram': layout = layoutClassDiagram(parseClassDiagram(source), options?.classDiagram); break;
+      case 'flowchart': {
+        const ast = parseFlowchart(source);
+        layout = layoutFlowchart(accept(ast, ast.edges), options?.flowchart);
+        break;
+      }
+      case 'sequence': layout = layoutSequence(accept(parseSequence(source)), options?.sequence); break;
+      case 'classDiagram': {
+        const ast = parseClassDiagram(source);
+        layout = layoutClassDiagram(accept(ast, ast.relationships), options?.classDiagram);
+        break;
+      }
     }
 
     return renderSVG(layout, type, theme, dark, options?.idPrefix);

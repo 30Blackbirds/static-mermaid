@@ -26,9 +26,9 @@ export function renderFlowchart(layout: LayoutResult, theme: Theme): string {
     const dash = strokeDash(data?.lineStyle ?? 'solid');
     const sw = data?.lineStyle === 'thick' ? 2.5 : 1.5;
 
-    if (edge.points.length >= 2) {
+    if (edge.points.length >= 2 && data?.lineStyle !== 'invisible') {
       const d = edge.points.length > 2 ? smoothPathD(edge.points) : pointsToPathD(edge.points);
-      out.push(path(d, { stroke: theme.edgeColor, strokeWidth: sw, strokeDasharray: dash, markerEnd: marker, cssClass: 'vp-d-edge' }));
+      out.push(path(d, { stroke: theme.edgeColor, strokeWidth: sw, strokeDasharray: dash, markerEnd: marker, markerStart: data?.startArrow && markerEnd(data.startArrow), cssClass: 'vp-d-edge' }));
     }
 
   }

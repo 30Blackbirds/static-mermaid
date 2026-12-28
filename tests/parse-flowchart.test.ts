@@ -63,13 +63,14 @@ describe('Flowchart parser', () => {
 
   it('parses subgraphs', () => {
     const ast = parseFlowchart(`graph TD
-      subgraph sg1 Sub Graph
+      subgraph sg1 [Sub Graph]
         A --> B
       end
       C --> A
     `);
     expect(ast.subgraphs).toHaveLength(1);
     expect(ast.subgraphs[0].id).toBe('sg1');
+    expect(ast.subgraphs[0].title).toBe('Sub Graph');
     expect(ast.subgraphs[0].nodeIds).toContain('A');
     expect(ast.subgraphs[0].nodeIds).toContain('B');
   });

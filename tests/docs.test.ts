@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import * as plugin from '../src/index';
 
@@ -11,6 +11,17 @@ describe('documentation', () => {
     expect(rows.length).toBeGreaterThan(30);
     for (const [, name, value] of rows) {
       expect(plugin.defaultTheme, name).toHaveProperty(name, value);
+    }
+  });
+
+  it('has only examples that are drawn', () => {
+    const pages = readdirSync('docs', { recursive: true, encoding: 'utf8' })
+      .filter((page) => page.endsWith('.md') && !page.includes('node_modules'));
+    const examples = [...pages.map((page) => `docs/${page}`), 'README.md'].flatMap((page) =>
+      [...readFileSync(page, 'utf8').matchAll(/^```mermaid\n([^]*?)^```/gm)].map(([, source]) => ({ page, source })));
+    expect(examples.length).toBeGreaterThan(30);
+    for (const { page, source } of examples) {
+      expect(plugin.render(source, { onSkipped: (lines) => expect(lines, page).toEqual([]) }), page).toContain('<svg');
     }
   });
 

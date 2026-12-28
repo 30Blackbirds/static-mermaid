@@ -134,6 +134,14 @@ graph TD
   A -->|No| C[Skip it]
 ```
 
+Or with the text inside the edge:
+
+```mermaid
+graph LR
+  A[Song] -- is played by --> B[Band]
+  B -. listens to .-> C[Crowd]
+```
+
 ## Node Chains
 
 Multiple nodes and edges on one line:
@@ -143,16 +151,23 @@ graph LR
   A --> B --> C --> D
 ```
 
+Use `&` for more nodes at once:
+
+```mermaid
+graph LR
+  A[Guitar] & B[Bass] --> C[Mixer] --> D[Left] & E[Right]
+```
+
 ## Subgraphs
 
 Group nodes in subgraphs:
 
 ```mermaid
 graph TD
-  subgraph Frontend Frontend
+  subgraph Frontend
     A[React] --> B[Components]
   end
-  subgraph Backend Backend
+  subgraph Backend
     C[API] --> D[Database]
   end
   B --> C

@@ -2,7 +2,8 @@ import type { ClassDiagramAST, ClassDef } from '../parse/class-diagram.js';
 import type { LayoutResult } from './types.js';
 import type { EngineConfig, InputNode } from './engine.js';
 import { measureLabelSize, measureText } from '../render/measure.js';
-import { layeredLayout, edgeKey, parseEdgeKey } from './engine.js';
+import { classTitle } from '../parse/class-diagram.js';
+import { layeredLayout } from './engine.js';
 import { clipEdge } from './clip.js';
 
 export interface ClassLayoutConfig {
@@ -12,9 +13,7 @@ export interface ClassLayoutConfig {
 
 export function layoutClassDiagram(ast: ClassDiagramAST, config: ClassLayoutConfig = {}): LayoutResult {
   const inputNodes: InputNode[] = [];
-  const inputEdges = [];
   const nodeDataMap = new Map<string, unknown>();
-  const edgeDataMap = new Map<string, unknown>();
 
   for (const [id, cls] of ast.classes) {
     const size = measureClassBox(cls);
@@ -30,13 +29,12 @@ export function layoutClassDiagram(ast: ClassDiagramAST, config: ClassLayoutConf
     }
   }
 
-  for (const rel of ast.relationships) {
-    inputEdges.push({ source: rel.from, target: rel.to, label: rel.label ? measureLabelSize(rel.label) : undefined });
-    edgeDataMap.set(edgeKey(rel.from, rel.to), rel);
-  }
+  const inputEdges = ast.relationships.map((rel, i) => ({
+    id: String(i), source: rel.from, target: rel.to, label: rel.label ? measureLabelSize(rel.label) : undefined,
+  }));
 
   const rankdir: EngineConfig['rankdir'] =
-    ast.direction === 'LR' || ast.direction === 'RL' ? ast.direction : 'TB';
+    ast.direction === undefined || ast.direction === 'TD' ? 'TB' : ast.direction;
 
   const result = layeredLayout(inputNodes, inputEdges, {
     rankdir,
@@ -52,14 +50,13 @@ export function layoutClassDiagram(ast: ClassDiagramAST, config: ClassLayoutConf
     nodes: [...result.nodes.entries()]
       .map(([id, pos]) => ({ id, ...pos, data: nodeDataMap.get(id) }))
       .filter((n) => n.data !== undefined),
-    edges: [...result.edges.entries()].map(([key, points]) => {
-      const [source, target] = parseEdgeKey(key);
-      const from = result.nodes.get(source)!, to = result.nodes.get(target)!;
+    edges: [...result.edges].map(([id, points]) => {
+      const data = ast.relationships[Number(id)];
+      const { from: source, to: target } = data;
       return {
-        id: key, source, target,
-        points: clipEdge(points, from, to),
-        labelAt: result.labels.get(key),
-        data: edgeDataMap.get(key),
+        id, source, target, data,
+        points: clipEdge(points, result.nodes.get(source)!, result.nodes.get(target)!),
+        labelAt: result.labels.get(id),
       };
     }),
     groups: [...result.groups.entries()].map(([id, box]) => {
@@ -79,7 +76,7 @@ function measureClassBox(cls: ClassDef): { width: number; height: number } {
   const lineH = MEASURE_LINE_HEIGHT;
   const padding = MEASURE_PADDING;
 
-  let maxWidth = measureText(cls.id, fontSize).width;
+  let maxWidth = measureText(classTitle(cls), fontSize).width;
   if (cls.annotation) maxWidth = Math.max(maxWidth, measureText(`<<${cls.annotation}>>`, 11).width);
   for (const m of cls.members) maxWidth = Math.max(maxWidth, measureText(m.raw, 12).width);
 

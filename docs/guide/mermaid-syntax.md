@@ -33,14 +33,16 @@ This plugin supports a subset of [Mermaid.js](https://mermaid.js.org/) syntax. A
 
 Implicit nodes (ID without shape syntax) default to rectangles: `A --> B` creates two rectangles.
 
-### Multiline labels
+### Labels
 
-Use `\n` in labels to create multiple lines:
+Use `<br/>` or `\n` in labels to create multiple lines:
 
 ```mermaid
 graph LR
   A[First line\nSecond line] --> B[Single line]
 ```
+
+Put a label in quotes when it has brackets in it: `A["Stage (left)"]`. Use `#quot;` for a quote and `#35;` for a `#`. Simple HTML tags such as `<b>` are removed and the text is kept.
 
 ### Edge types
 
@@ -53,6 +55,9 @@ graph LR
 | `-.->` | dotted | arrow | `A -.-> B` |
 | `==>` | thick | arrow | `A ==> B` |
 | `===` | thick | none | `A === B` |
+| `-.-` | dotted | none | `A -.- B` |
+| `<-->` | solid | arrow at both ends | `A <--> B` |
+| `~~~` | invisible | none | `A ~~~ B` |
 
 Longer dashes increase the minimum edge length: `---->` spans more ranks than `-->`.
 
@@ -64,6 +69,8 @@ graph TD
   A -->|No| C[Reject]
 ```
 
+The text can also be inside the edge: `A -- text --> B`, `A == text ==> B` and `A -. text .-> B`.
+
 ### Node chains
 
 Multiple edges on one line:
@@ -72,6 +79,8 @@ Multiple edges on one line:
 graph LR
   A --> B --> C --> D
 ```
+
+Use `&` for more nodes at once: `A & B --> C & D` draws four edges.
 
 ### Subgraphs
 
@@ -86,7 +95,7 @@ graph TD
   B --> C
 ```
 
-Subgraphs can be nested. The title is optional: `subgraph ID` uses the ID as title.
+Subgraphs can be nested. The title is optional: `subgraph Front of house` uses the text as both ID and title. An edge to a whole subgraph is not supported.
 
 ### Comments
 
@@ -100,7 +109,7 @@ graph TD
 
 ### Ignored directives
 
-The following are parsed but have no effect: `direction`, `classDef`, `class`, `style`, `click`.
+The following are read but have no effect, because they only change how a diagram looks: `direction`, `classDef`, `class`, `:::name`, `style`, `linkStyle`, `click`. The same goes for `%%{init}%%` and frontmatter with settings.
 
 ---
 
@@ -134,11 +143,11 @@ Participants referenced in messages are auto-created if not declared.
 
 ### Activation
 
-Inline with `+` (activate) and `-` (deactivate) suffixes:
+Activation is read, but not drawn. Inline with `+` (activate) and `-` (deactivate):
 
 ```
-Alice ->> Bob+: Request
-Bob -->> Alice-: Response
+Alice ->>+ Bob: Request
+Bob -->>- Alice: Response
 ```
 
 Or standalone:
@@ -147,6 +156,10 @@ Or standalone:
 activate Alice
 deactivate Alice
 ```
+
+### Numbers
+
+`autonumber` puts a number before each message.
 
 ### Notes
 
@@ -266,6 +279,12 @@ classDiagram
 
 ---
 
+## When something is not understood
+
+A diagram is never drawn with a part of it missing. When there is something the plugin does not understand, the code block is shown as it is, and the lines are written as a warning in the build. The same happens to a diagram with more than 500 edges, 50,000 characters, or 2,000 characters in one line.
+
+Set `lenient: true` to draw the rest of the diagram anyway.
+
 ## Differences from mermaid.js
 
 ### Supported
@@ -280,9 +299,13 @@ classDiagram
 ### Not supported
 
 - State diagrams, ER diagrams, Gantt charts, pie charts, git graphs, and other diagram types
-- Styling directives (`classDef`, `style`, `click`)
+- Styling directives (`classDef`, `style`, `click`). They are ignored.
 - Markdown in labels (bold, italic, links)
-- HTML in labels (`<br/>`, `<b>`, etc.)
+- HTML in labels, apart from `<br/>`
+- Titles in frontmatter
+- Edges to a whole subgraph, and the `A@{ … }` syntax
+- `box`, `create` and `destroy` in sequence diagrams
+- Notes in class diagrams
 - Fontawesome icons
 - Interaction callbacks
 - Theme configuration blocks

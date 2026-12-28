@@ -2,7 +2,7 @@ import type { FlowchartAST, Direction } from '../parse/flowchart.js';
 import type { LayoutResult } from './types.js';
 import type { EngineConfig, InputNode } from './engine.js';
 import { measureNodeSize, measureLabelSize } from '../render/measure.js';
-import { layeredLayout, edgeKey, parseEdgeKey } from './engine.js';
+import { layeredLayout } from './engine.js';
 import { clipEdge } from './clip.js';
 
 export interface FlowchartLayoutConfig {
@@ -18,9 +18,7 @@ const DIRECTION_MAP: Record<Direction, EngineConfig['rankdir']> = {
 
 export function layoutFlowchart(ast: FlowchartAST, config: FlowchartLayoutConfig = {}): LayoutResult {
   const inputNodes: InputNode[] = [];
-  const inputEdges = [];
   const nodeDataMap = new Map<string, unknown>();
-  const edgeDataMap = new Map<string, unknown>();
 
   for (const [id, node] of ast.nodes) {
     const size = measureNodeSize(node.label);
@@ -35,14 +33,15 @@ export function layoutFlowchart(ast: FlowchartAST, config: FlowchartLayoutConfig
     inputNodes.push({ id: sg.id, width: 0, height: 0 });
     for (const nid of sg.nodeIds) {
       const n = inputNodes.find((n) => n.id === nid);
-      if (n) n.parent = sg.id;
+      // A node belongs to the first subgraph it is in
+      if (n && !n.parent) n.parent = sg.id;
     }
   }
 
-  for (const edge of ast.edges) {
-    inputEdges.push({ source: edge.source, target: edge.target, minlen: edge.minLength, label: edge.label ? measureLabelSize(edge.label) : undefined });
-    edgeDataMap.set(edgeKey(edge.source, edge.target), edge);
-  }
+  const inputEdges = ast.edges.map((edge, i) => ({
+    id: String(i), source: edge.source, target: edge.target, minlen: edge.minLength,
+    label: edge.label ? measureLabelSize(edge.label) : undefined,
+  }));
 
   const result = layeredLayout(inputNodes, inputEdges, {
     rankdir: DIRECTION_MAP[ast.direction],
@@ -58,14 +57,13 @@ export function layoutFlowchart(ast: FlowchartAST, config: FlowchartLayoutConfig
     nodes: [...result.nodes.entries()]
       .map(([id, pos]) => ({ id, ...pos, data: nodeDataMap.get(id) }))
       .filter((n) => n.data !== undefined),
-    edges: [...result.edges.entries()].map(([key, points]) => {
-      const [source, target] = parseEdgeKey(key);
-      const from = result.nodes.get(source)!, to = result.nodes.get(target)!;
+    edges: [...result.edges].map(([id, points]) => {
+      const data = ast.edges[Number(id)];
+      const { source, target } = data;
       return {
-        id: key, source, target,
-        points: clipEdge(points, from, to, ast.nodes.get(source)?.shape, ast.nodes.get(target)?.shape),
-        labelAt: result.labels.get(key),
-        data: edgeDataMap.get(key),
+        id, source, target, data,
+        points: clipEdge(points, result.nodes.get(source)!, result.nodes.get(target)!, ast.nodes.get(source)?.shape, ast.nodes.get(target)?.shape),
+        labelAt: result.labels.get(id),
       };
     }),
     groups: [...result.groups.entries()].map(([id, box]) => {

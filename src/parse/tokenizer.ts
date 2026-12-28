@@ -1,10 +1,29 @@
 export type DiagramType = 'flowchart' | 'sequence' | 'classDiagram';
 
+export const FLOWCHART_HEADER = /^(?:graph|flowchart)(?:\s+(TD|TB|BT|LR|RL))?\s*(?:;|$)/i;
+export const SEQUENCE_HEADER = /^sequenceDiagram\s*;?$/i;
+export const CLASS_HEADER = /^classDiagram(?:-v2)?\s*;?$/i;
+
+/** Frontmatter holds settings that are not used here. A title is content, so it is not skipped. */
+const FRONTMATTER = /^\s*---[^\S\n]*\n(?![^]*?^title:[^]*?^---)[^]*?\n---[^\S\n]*(?:\n|$)/m;
+
+/** The lines with something in them, without comments, `%%{init}%%` settings and frontmatter */
+function linesOf(source: string): string[] {
+  return source
+    .replace(/^\uFEFF/, '')
+    .replace(/\r\n?/g, '\n')
+    .replace(FRONTMATTER, '')
+    .replace(/^\s*%%\{[^]*?\}%%/gm, '')
+    .split('\n')
+    .map((line) => line.replace(/^\s*%%.*$|\s%%[^"\]})|]*$/, '').trimEnd())
+    .filter((line) => line.trim() !== '');
+}
+
 export function detectDiagramType(source: string): DiagramType | null {
-  const firstLine = source.trim().split('\n')[0].trim();
-  if (/^(graph|flowchart)\s+(TD|TB|BT|LR|RL)/i.test(firstLine)) return 'flowchart';
-  if (/^sequenceDiagram\s*$/i.test(firstLine)) return 'sequence';
-  if (/^classDiagram\s*$/i.test(firstLine)) return 'classDiagram';
+  const firstLine = linesOf(source)[0]?.trim() ?? '';
+  if (FLOWCHART_HEADER.test(firstLine)) return 'flowchart';
+  if (SEQUENCE_HEADER.test(firstLine)) return 'sequence';
+  if (CLASS_HEADER.test(firstLine)) return 'classDiagram';
   return null;
 }
 
@@ -13,10 +32,7 @@ export class TokenStream {
   private pos = 0;
 
   constructor(source: string) {
-    this.lines = source
-      .split('\n')
-      .map((line) => line.replace(/%%.*$/, '').trimEnd())
-      .filter((line) => line.trim() !== '');
+    this.lines = linesOf(source);
   }
 
   peek(): string | null {
@@ -31,7 +47,7 @@ export class TokenStream {
   match(pattern: RegExp): RegExpMatchArray | null {
     const line = this.peek();
     if (line === null) return null;
-    const m = line.match(pattern);
+    const m = line.trim().match(pattern);
     if (m) this.pos++;
     return m;
   }

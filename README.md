@@ -258,16 +258,19 @@ Options:
 - `theme` — partial theme overrides
 - `darkTheme` — dark mode theme overrides, or `false` to disable (default: built-in dark theme for standalone, disabled for VitePress)
 - `flowchart` / `sequence` / `classDiagram` — layout options
+- `lenient` — draw a diagram even when parts of it are not understood, and leave those parts out (default: `false`, which shows the code block instead)
+- `onSkipped` — called with the lines that are not understood (default: a warning in the build)
 - `idPrefix` — put before the ids in the SVG. Only needed when `render()` gives the same diagram to a page twice
 
 ### `viteDiagramPlugin(options?)`
 
-Vite plugin. Transforms `.mmd` file imports into SVG string exports.
+Vite plugin. Transforms `.mmd` file imports into SVG string exports. The build stops at a diagram that
+is not understood, unless `lenient` is set.
 
 ### `render(source, options?)`
 
-Core render function. Parses Mermaid syntax and returns an SVG string, or `null` if the diagram type is not recognized. Syntax it does not know is left out without a warning, so compare a
-new diagram with its source.
+Core render function. Parses Mermaid syntax and returns an SVG string, or `null` if the
+diagram type or a part of the diagram is not understood.
 
 ```ts
 import { render } from 'vitepress-plugin-mermaid-diagram'
