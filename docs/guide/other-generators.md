@@ -17,14 +17,14 @@ The preview with tabs and fullscreen is a Vue component, and is only for VitePre
 Astro 7 reads Markdown with Sätteri. This also covers `.mdx` files, when `@astrojs/mdx` is installed.
 
 ```bash
-npm install vitepress-plugin-mermaid-diagram @astrojs/markdown-satteri
+npm install static-mermaid @astrojs/markdown-satteri
 ```
 
 ```js
 // astro.config.mjs
 import { defineConfig } from 'astro/config'
 import { satteri } from '@astrojs/markdown-satteri'
-import { satteriDiagram } from 'vitepress-plugin-mermaid-diagram/satteri'
+import { satteriDiagram } from 'static-mermaid/satteri'
 
 export default defineConfig({
   markdown: {
@@ -39,7 +39,7 @@ If your site uses the remark processor, add the plugin there:
 // astro.config.mjs
 import { defineConfig } from 'astro/config'
 import { unified } from '@astrojs/markdown-remark'
-import { remarkDiagram } from 'vitepress-plugin-mermaid-diagram/remark'
+import { remarkDiagram } from 'static-mermaid/remark'
 
 export default defineConfig({
   markdown: {
@@ -53,19 +53,19 @@ For [dark mode](#dark-mode), import the CSS in your layout. In Starlight, add it
 ```js
 starlight({
   title: 'My docs',
-  customCss: ['vitepress-plugin-mermaid-diagram/diagram-dark.css'],
+  customCss: ['static-mermaid/diagram-dark.css'],
 })
 ```
 
 ## Docusaurus
 
 ```bash
-npm install vitepress-plugin-mermaid-diagram
+npm install static-mermaid
 ```
 
 ```js
 // docusaurus.config.js
-import { remarkDiagram } from 'vitepress-plugin-mermaid-diagram/remark'
+import { remarkDiagram } from 'static-mermaid/remark'
 
 export default {
   // …
@@ -81,7 +81,7 @@ export default {
 
 ```css
 /* src/css/custom.css */
-@import "vitepress-plugin-mermaid-diagram/diagram-dark.css";
+@import "static-mermaid/diagram-dark.css";
 ```
 
 Leave out `@docusaurus/theme-mermaid`, which draws the same code blocks in the browser.
@@ -89,12 +89,12 @@ Leave out `@docusaurus/theme-mermaid`, which draws the same code blocks in the b
 ## Eleventy
 
 ```bash
-npm install vitepress-plugin-mermaid-diagram
+npm install static-mermaid
 ```
 
 ```js
 // eleventy.config.js
-import { diagramPlugin } from 'vitepress-plugin-mermaid-diagram'
+import { diagramPlugin } from 'static-mermaid'
 
 export default function (eleventyConfig) {
   eleventyConfig.amendLibrary('md', (md) => md.use(diagramPlugin))

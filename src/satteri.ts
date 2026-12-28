@@ -22,7 +22,7 @@ export function satteriDiagram(options?: SatteriDiagramOptions): () => SatteriPl
   return () => {
     let index = 0;
     return {
-      name: 'vitepress-plugin-mermaid-diagram',
+      name: 'static-mermaid',
       code(node, context) {
         const diagram = diagramNode(node, index++, options);
         if (diagram) context.replaceNode(node, diagram);

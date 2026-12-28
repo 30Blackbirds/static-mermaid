@@ -6,7 +6,7 @@ Customize the appearance of diagrams with a theme object:
 
 ```ts
 import { defineConfig } from 'vitepress';
-import { diagramPlugin } from 'vitepress-plugin-mermaid-diagram';
+import { diagramPlugin } from 'static-mermaid';
 
 export default defineConfig({
   markdown: {
@@ -37,13 +37,13 @@ Import the CSS file of the package in your theme:
 
 ```ts
 // .vitepress/theme/index.ts
-import 'vitepress-plugin-mermaid-diagram/diagram-dark.css'
+import 'static-mermaid/diagram-dark.css'
 ```
 
 ### Programmatic access
 
 ```ts
-import { darkTheme, darkModeCSS, generateDarkModeStyles } from 'vitepress-plugin-mermaid-diagram';
+import { darkTheme, darkModeCSS, generateDarkModeStyles } from 'static-mermaid';
 
 // Pre-generated CSS string using default dark palette
 console.log(darkModeCSS);
@@ -57,7 +57,7 @@ const customCSS = generateDarkModeStyles({ ...darkTheme, processFill: '#1e293b' 
 When using `render()` directly (not through the markdown-it plugin), set `darkTheme` to embed a `<style>` block inside the SVG:
 
 ```ts
-import { render } from 'vitepress-plugin-mermaid-diagram';
+import { render } from 'static-mermaid';
 
 // Dark mode styles embedded in SVG (default)
 const svg = render('graph TD\n  A --> B');
@@ -208,8 +208,8 @@ This requires registering the component in your VitePress theme:
 ```ts
 // .vitepress/theme/index.ts
 import DefaultTheme from 'vitepress/theme'
-import DiagramPreview from 'vitepress-plugin-mermaid-diagram/DiagramPreview.vue'
-import 'vitepress-plugin-mermaid-diagram/diagram-dark.css'
+import DiagramPreview from 'static-mermaid/DiagramPreview.vue'
+import 'static-mermaid/diagram-dark.css'
 
 export default {
   extends: DefaultTheme,
@@ -230,7 +230,7 @@ Features:
 The `render` function can be used outside VitePress:
 
 ```ts
-import { render } from 'vitepress-plugin-mermaid-diagram';
+import { render } from 'static-mermaid';
 
 const svg = render(`graph TD
   A --> B --> C

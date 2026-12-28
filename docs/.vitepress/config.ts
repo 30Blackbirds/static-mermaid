@@ -2,7 +2,7 @@ import { defineConfig } from 'vitepress';
 import { diagramPlugin } from '../../src/index';
 
 export default defineConfig({
-  title: 'vitepress-plugin-mermaid-diagram',
+  title: 'static-mermaid',
   description: 'Build-time Mermaid-compatible diagram renderer — no mermaid.js required',
   base: '/vitepress-plugin-diagram/',
 
