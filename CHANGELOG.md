@@ -4,7 +4,12 @@
 
 ### Changed
 
-- The repository and the documentation have moved to [30Blackbirds/static-mermaid](https://github.com/30Blackbirds/static-mermaid) and [30blackbirds.github.io/static-mermaid](https://30blackbirds.github.io/static-mermaid/). The code is the same as in 0.5.0
+- The repository and the documentation have moved to [30Blackbirds/static-mermaid](https://github.com/30Blackbirds/static-mermaid) and [30blackbirds.github.io/static-mermaid](https://30blackbirds.github.io/static-mermaid/)
+- A new README, with pictures and a setup for each generator. The API has [a page of its own](https://30blackbirds.github.io/static-mermaid/api/)
+
+### Fixed
+
+- `else`, `and` and `option` in a sequence diagram are drawn, with a line and their text. They were left out, so the parts of a block looked like one
 
 ## 0.5.0 - 2026-12-28
 

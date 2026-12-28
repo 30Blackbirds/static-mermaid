@@ -4,6 +4,7 @@ import * as plugin from '../src/index';
 
 const guide = readFileSync('docs/config/index.md', 'utf8');
 const readme = readFileSync('README.md', 'utf8');
+const api = readFileSync('docs/api/index.md', 'utf8');
 
 describe('documentation', () => {
   it('imports the plugins for other generators from where they are', async () => {
@@ -35,7 +36,7 @@ describe('documentation', () => {
   });
 
   it('only imports what the package exports', () => {
-    const imports = [...(guide + readme).matchAll(/import \{([^}]+)\} from 'static-mermaid'/g)];
+    const imports = [...(guide + readme + api).matchAll(/import \{([^}]+)\} from 'static-mermaid'/g)];
     const names = imports.flatMap(([, list]) => list.split(',').map((name) => name.trim()).filter(Boolean));
     expect(names).toContain('generateDarkModeStyles');
     for (const name of names) {
