@@ -87,7 +87,7 @@ export function renderSequence(layout: LayoutResult, theme: Theme): string {
       out.push(path(d, { stroke: theme.edgeColor, strokeWidth: 1.5, strokeDasharray: dash, markerEnd: marker, cssClass: 'vp-d-message' }));
     }
 
-    out.push(text((start.x + end.x) / 2, start.y - 8, msg.text, { fill: theme.messageLabelColor, fontSize: 12, cssClass: 'vp-d-message-label' }));
+    out.push(text((start.x + end.x) / 2, start.y - 8, msg.number ? `${msg.number}. ${msg.text}` : msg.text, { fill: theme.messageLabelColor, fontSize: 12, cssClass: 'vp-d-message-label' }));
   }
 
   return out.join('\n');

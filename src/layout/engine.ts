@@ -31,6 +31,8 @@ export interface InputNode {
 }
 
 export interface InputEdge {
+  /** Needed when there are more edges between the same nodes. Default: `edgeKey(source, target)` */
+  id?: string;
   source: string;
   target: string;
   minlen?: number;
@@ -63,6 +65,7 @@ interface INode {
 }
 
 interface IEdge {
+  id: string;
   source: string;
   target: string;
   minlen: number;
@@ -71,6 +74,7 @@ interface IEdge {
 }
 
 interface DummyChain {
+  id: string;
   originalSource: string;
   originalTarget: string;
   dummyIds: string[];
@@ -84,6 +88,7 @@ interface AdjMap {
 }
 
 const LABEL_SEP = 20;
+const LOOP_SIZE = 28;
 
 // ── Main entry ──────────────────────────────────────────────────────────────
 
@@ -103,14 +108,27 @@ export function layeredLayout(
   const parentIds = new Set<string>();
   for (const n of inputNodes) if (n.parent) parentIds.add(n.parent);
 
+  const idOf = (e: InputEdge) => e.id ?? edgeKey(e.source, e.target);
+
   const isHoriz = cfg.rankdir === 'LR' || cfg.rankdir === 'RL';
+
+  // An edge from a node to itself goes out where the other edges do not: at the side, or below
+  // when the diagram goes sideways. The node needs room there.
+  const loops = inputEdges.filter((e) => e.source === e.target && !parentIds.has(e.source));
+  const sideRoom = new Map<string, number>();
+  for (const { source, label } of loops) {
+    const room = LOOP_SIZE + (label ? (isHoriz ? label.height : label.width + 8) : 0);
+    sideRoom.set(source, Math.max(sideRoom.get(source) ?? 0, room));
+  }
+
   const nodes = new Map<string, INode>();
   for (const n of inputNodes) {
     if (parentIds.has(n.id)) continue;
+    const room = 2 * (sideRoom.get(n.id) ?? 0);
     nodes.set(n.id, {
       id: n.id,
-      width:  isHoriz ? n.height : n.width,
-      height: isHoriz ? n.width  : n.height,
+      width:  (isHoriz ? n.height : n.width) + room,
+      height: isHoriz ? n.width : n.height,
       rank: 0, order: 0, x: 0, y: 0,
       isDummy: false,
       parent: n.parent,
@@ -125,8 +143,8 @@ export function layeredLayout(
   const dummysep = hasLabels ? Math.min(LABEL_SEP, cfg.nodesep) : cfg.nodesep;
 
   let edges: IEdge[] = inputEdges
-    .filter((e) => nodes.has(e.source) && nodes.has(e.target))
-    .map((e) => ({ source: e.source, target: e.target, minlen: (e.minlen ?? 1) * step, reversed: false,
+    .filter((e) => e.source !== e.target && nodes.has(e.source) && nodes.has(e.target))
+    .map((e) => ({ id: idOf(e), source: e.source, target: e.target, minlen: (e.minlen ?? 1) * step, reversed: false,
       label: e.label && (isHoriz ? { width: e.label.height, height: e.label.width } : e.label) }));
 
   edges = removeCycles(nodes, edges);
@@ -136,11 +154,30 @@ export function layeredLayout(
   const layers = buildLayers(nodes);
   minimizeCrossings(layers, nodes, allEdges);
   assignCoordinates(layers, nodes, allEdges, cfg, dummysep);
+  const parentOf = new Map(inputNodes.map((n) => [n.id, n.parent]));
+  if (parentIds.size > 0) separateGroups(nodes, dummyChains, parentOf, dummysep);
 
   const labels = new Map<string, Point>();
   const edgePoints = denormalize(nodes, dummyChains, edges, labels);
   applyDirection(nodes, edgePoints, cfg);
-  const groups = computeGroups(nodes, inputNodes, parentIds);
+
+  for (const loop of loops) {
+    const n = nodes.get(loop.source);
+    if (!n) continue;
+    const { width, height } = inputNodes.find((o) => o.id === n.id)!;
+    const middle = { x: n.x, y: n.y };
+    const side = LOOP_SIZE + (isHoriz ? n.y + height / 2 : n.x + width / 2);
+    const corners = isHoriz
+      ? [{ x: n.x - width / 4, y: side }, { x: n.x + width / 4, y: side }]
+      : [{ x: side, y: n.y - height / 4 }, { x: side, y: n.y + height / 4 }];
+    edgePoints.set(idOf(loop), [middle, ...corners, middle]);
+    if (loop.label) {
+      labels.set(idOf(loop), isHoriz ? { x: n.x, y: side + loop.label.height / 2 } : { x: side + loop.label.width / 2, y: n.y });
+    }
+  }
+
+  const groups = computeGroups(nodes, parentOf, parentIds);
+  makeRoomForGroups(nodes, edgePoints, labels, groups);
 
   let maxX = 0, maxY = 0;
   for (const n of nodes.values()) {
@@ -152,9 +189,11 @@ export function layeredLayout(
   }
 
   for (const e of inputEdges) {
-    const p = labels.get(edgeKey(e.source, e.target));
+    const p = labels.get(idOf(e));
     if (p && e.label) { maxX = Math.max(maxX, p.x + e.label.width / 2); maxY = Math.max(maxY, p.y + e.label.height / 2); }
   }
+
+  for (const g of groups.values()) { maxX = Math.max(maxX, g.x + g.width); maxY = Math.max(maxY, g.y + g.height); }
 
   const outNodes = new Map<string, { x: number; y: number; width: number; height: number }>();
   for (const [id, n] of nodes) {
@@ -191,7 +230,7 @@ function removeCycles(nodes: Map<string, INode>, edges: IEdge[]): IEdge[] {
 
   return edges.map((e, i) =>
     toReverse.has(i)
-      ? { source: e.target, target: e.source, minlen: e.minlen, reversed: true, label: e.label }
+      ? { id: e.id, source: e.target, target: e.source, minlen: e.minlen, reversed: true, label: e.label }
       : e,
   );
 }
@@ -255,12 +294,12 @@ function normalize(
       if (label) labelId = did;
       nodes.set(did, { id: did, width: label?.width ?? 0, height: label?.height ?? 0, rank: r, order: 0, x: 0, y: 0, isDummy: true });
       chain.push(did);
-      allEdges.push({ source: prev, target: did, minlen: 1, reversed: false });
+      allEdges.push({ id: edge.id, source: prev, target: did, minlen: 1, reversed: false });
       prev = did;
     }
 
-    allEdges.push({ source: prev, target: edge.target, minlen: 1, reversed: false });
-    dummyChains.push({ originalSource: edge.source, originalTarget: edge.target, dummyIds: chain, reversed: edge.reversed, labelId });
+    allEdges.push({ id: edge.id, source: prev, target: edge.target, minlen: 1, reversed: false });
+    dummyChains.push({ id: edge.id, originalSource: edge.source, originalTarget: edge.target, dummyIds: chain, reversed: edge.reversed, labelId });
   }
 
   return { allEdges, dummyChains };
@@ -454,18 +493,16 @@ function denormalize(
 ): Map<string, Point[]> {
   const edgePoints = new Map<string, Point[]>();
   const chainSet = new Set<string>();
-  for (const c of dummyChains) chainSet.add(edgeKey(c.originalSource, c.originalTarget));
+  for (const c of dummyChains) chainSet.add(c.id);
 
   // Direct edges
   for (const edge of originalEdges) {
-    const key = edgeKey(edge.source, edge.target);
-    const origKey = edge.reversed ? edgeKey(edge.target, edge.source) : key;
-    if (chainSet.has(key)) continue;
+    if (chainSet.has(edge.id)) continue;
 
     const src = nodes.get(edge.source), tgt = nodes.get(edge.target);
     if (!src || !tgt) continue;
 
-    edgePoints.set(origKey, edge.reversed
+    edgePoints.set(edge.id, edge.reversed
       ? [{ x: tgt.x, y: tgt.y }, { x: src.x, y: src.y }]
       : [{ x: src.x, y: src.y }, { x: tgt.x, y: tgt.y }],
     );
@@ -473,10 +510,6 @@ function denormalize(
 
   // Chained edges
   for (const chain of dummyChains) {
-    const key = chain.reversed
-      ? edgeKey(chain.originalTarget, chain.originalSource)
-      : edgeKey(chain.originalSource, chain.originalTarget);
-
     const points: Point[] = [];
     const src = nodes.get(chain.originalSource);
     if (src) points.push({ x: src.x, y: src.y });
@@ -487,14 +520,14 @@ function denormalize(
       const point = { x: d.x, y: d.y };
       points.push(point);
       // The same point, so that it follows along when the direction is applied
-      if (did === chain.labelId) labels.set(key, point);
+      if (did === chain.labelId) labels.set(chain.id, point);
     }
 
     const tgt = nodes.get(chain.originalTarget);
     if (tgt) points.push({ x: tgt.x, y: tgt.y });
 
     if (chain.reversed) points.reverse();
-    edgePoints.set(key, points);
+    edgePoints.set(chain.id, points);
 
     for (const did of chain.dummyIds) nodes.delete(did);
   }
@@ -529,28 +562,106 @@ function applyDirection(nodes: Map<string, INode>, edgePoints: Map<string, Point
 
 // ── Compound groups ─────────────────────────────────────────────────────────
 
-function computeGroups(
-  nodes: Map<string, INode>, inputNodes: InputNode[], parentIds: Set<string>,
-): Map<string, { x: number; y: number; width: number; height: number }> {
-  const groups = new Map<string, { x: number; y: number; width: number; height: number }>();
-  const GROUP_PADDING = 20;
-  if (parentIds.size === 0) return groups;
-  for (const pid of parentIds) {
-    const children = [...nodes.values()].filter((n) => n.parent === pid);
-    if (children.length === 0) { groups.set(pid, { x: 0, y: 0, width: 0, height: 0 }); continue; }
+type Box = { x: number; y: number; width: number; height: number };
 
-    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-    for (const c of children) {
-      minX = Math.min(minX, c.x - c.width / 2);
-      minY = Math.min(minY, c.y - c.height / 2);
-      maxX = Math.max(maxX, c.x + c.width / 2);
-      maxY = Math.max(maxY, c.y + c.height / 2);
-    }
+const GROUP_PADDING = 20;
 
-    groups.set(pid, { x: minX - GROUP_PADDING, y: minY - GROUP_PADDING, width: maxX - minX + GROUP_PADDING * 2, height: maxY - minY + GROUP_PADDING * 2 });
+type ParentOf = Map<string, string | undefined>;
+
+/** The groups a node is in, from the inside and out */
+function groupsOf(id: string, parentOf: ParentOf): string[] {
+  const groups: string[] = [];
+  for (let parent = parentOf.get(id); parent !== undefined; parent = parentOf.get(parent)) groups.push(parent);
+  return groups;
+}
+
+/**
+ * Moves nodes and whole groups sideways, so that a group only has its own nodes inside it.
+ * Everything is still in the direction of the layers, from the top and down.
+ */
+function separateGroups(nodes: Map<string, INode>, chains: DummyChain[], parentOf: ParentOf, gap: number): void {
+  const children = new Map<string | undefined, { nodes: INode[]; groups: Set<string> }>();
+  const childrenOf = (group: string | undefined) => {
+    let found = children.get(group);
+    if (!found) children.set(group, found = { nodes: [], groups: new Set() });
+    return found;
+  };
+  const add = (node: INode, groups: string[]) => {
+    childrenOf(groups[0]).nodes.push(node);
+    groups.forEach((group, i) => childrenOf(groups[i + 1]).groups.add(group));
+  };
+  for (const node of nodes.values()) if (!node.isDummy) add(node, groupsOf(node.id, parentOf));
+  // An edge stays in the groups that both its ends are in
+  for (const chain of chains) {
+    const target = new Set(groupsOf(chain.originalTarget, parentOf));
+    const shared = groupsOf(chain.originalSource, parentOf).filter((group) => target.has(group));
+    for (const id of chain.dummyIds) add(nodes.get(id)!, shared);
   }
 
-  return groups;
+  type Item = { left: number; right: number; top: number; bottom: number; nodes: INode[] };
+  const place = (group: string | undefined): Item => {
+    const own = childrenOf(group);
+    const items: Item[] = [
+      ...own.nodes.map((n) => ({
+        left: n.x - n.width / 2, right: n.x + n.width / 2, top: n.y - n.height / 2, bottom: n.y + n.height / 2, nodes: [n],
+      })),
+      ...[...own.groups].map(place),
+    ].sort((a, b) => a.left + a.right - b.left - b.right);
+
+    items.forEach((item, i) => {
+      const beside = items.slice(0, i).filter((other) => other.top < item.bottom && item.top < other.bottom);
+      const move = Math.max(0, ...beside.map((other) => other.right + gap - item.left));
+      item.left += move;
+      item.right += move;
+      for (const node of item.nodes) node.x += move;
+    });
+    return {
+      left: Math.min(...items.map((item) => item.left)) - GROUP_PADDING,
+      right: Math.max(...items.map((item) => item.right)) + GROUP_PADDING,
+      top: Math.min(...items.map((item) => item.top)) - GROUP_PADDING,
+      bottom: Math.max(...items.map((item) => item.bottom)) + GROUP_PADDING,
+      nodes: items.flatMap((item) => item.nodes),
+    };
+  };
+  place(undefined);
+}
+
+/** The groups, with the outer ones before those inside them */
+function computeGroups(
+  nodes: Map<string, INode>, parentOf: ParentOf, parentIds: Set<string>,
+): Map<string, Box> {
+  const depth = (id: string): number => {
+    const parent = parentOf.get(id);
+    return parent === undefined ? 0 : 1 + depth(parent);
+  };
+  const ids = [...parentIds].map((id) => ({ id, depth: depth(id) })).sort((a, b) => b.depth - a.depth);
+
+  const groups = new Map<string, Box>();
+  for (const { id } of ids) {
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    const include = (left: number, top: number, width: number, height: number) => {
+      minX = Math.min(minX, left); maxX = Math.max(maxX, left + width);
+      minY = Math.min(minY, top); maxY = Math.max(maxY, top + height);
+    };
+    for (const n of nodes.values()) {
+      if (n.parent === id) include(n.x - n.width / 2, n.y - n.height / 2, n.width, n.height);
+    }
+    for (const [inner, g] of groups) if (parentOf.get(inner) === id) include(g.x, g.y, g.width, g.height);
+
+    groups.set(id, { x: minX - GROUP_PADDING, y: minY - GROUP_PADDING, width: maxX - minX + GROUP_PADDING * 2, height: maxY - minY + GROUP_PADDING * 2 });
+  }
+  return new Map([...groups].reverse());
+}
+
+/** Groups reach further out than their nodes. Move it all, so that nothing is cut off. */
+function makeRoomForGroups(
+  nodes: Map<string, INode>, edgePoints: Map<string, Point[]>, labels: Map<string, Point>, groups: Map<string, Box>,
+): void {
+  const boxes = [...groups.values()];
+  const dx = -Math.min(0, ...boxes.map((g) => g.x)), dy = -Math.min(0, ...boxes.map((g) => g.y));
+  // A label is often one of the points of its edge, and must only be moved once
+  const all = new Set<{ x: number; y: number }>([...nodes.values(), ...boxes, ...labels.values(), ...[...edgePoints.values()].flat()]);
+  for (const p of all) { p.x += dx; p.y += dy; }
 }
 
 // ── Utility ─────────────────────────────────────────────────────────────────

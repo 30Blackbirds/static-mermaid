@@ -1,4 +1,5 @@
-import { TokenStream } from './tokenizer.js';
+import { cleanLine } from './label.js';
+import { CLASS_HEADER, TokenStream } from './tokenizer.js';
 import type { Direction } from './types.js';
 
 // ── Types ───────────────────────────────────────────────────────────────────
@@ -48,126 +49,125 @@ export interface NamespaceDef {
 
 export type { Direction } from './types.js';
 
+/** The name shown at the top of a class */
+export function classTitle({ id, label, generic }: ClassDef): string {
+  return label ?? (generic ? `${id}~${generic}~` : id);
+}
+
 export interface ClassDiagramAST {
   classes: Map<string, ClassDef>;
   relationships: ClassRelationship[];
   namespaces: NamespaceDef[];
   direction?: Direction;
+  /** What the parser did not understand. The diagram lacks something when there is any. */
+  skipped: string[];
 }
 
 // ── Parser ──────────────────────────────────────────────────────────────────
 
-const RELATIONSHIP_PATTERNS: [RegExp, RelationshipType, ClassRelationship['head']?][] = [
-  [/<\|--/,   'inheritance', 'from'],
-  [/--\|>/,   'inheritance', 'to'],
-  [/\*--/,    'composition', 'from'],
-  [/--\*/,    'composition', 'to'],
-  [/o--/,     'aggregation', 'from'],
-  [/--o/,     'aggregation', 'to'],
-  [/<\|\.\./, 'realization', 'from'],
-  [/\.\.\|>/, 'realization', 'to'],
-  [/\.\.>/,   'dependency',  'to'],
-  [/<\.\./,   'dependency',  'from'],
-  [/-->/,     'association', 'to'],
-  [/<--/,     'association', 'from'],
-  [/--/,      'link_solid'],
-  [/\.\./,    'link_dashed'],
-];
+/** `Song`, `Song-List` or `Set~Song~` */
+const NAME = String.raw`([\p{L}\p{N}_](?:[\p{L}\p{M}\p{N}_]|[-.](?![-.]))*)(?:~(.+?)~)?`;
+
+const CLASS = new RegExp(
+  String.raw`^class\s+${NAME}\s*(?:\["([^"]*)"\])?(?::::[\w-]+)?\s*(?:(\{)\s*(\})?|:\s*(.+))?$`, 'u');
+const ANNOTATION = new RegExp(String.raw`^<<(.+?)>>\s+${NAME}$`, 'u');
+const MEMBER = new RegExp(String.raw`^${NAME}\s*:\s*(.+)$`, 'u');
+
+/** `A "1" *-- "many" B : label`. An `o` is only a head when it is not the start of a name. */
+const RELATIONSHIP = new RegExp(
+  String.raw`^${NAME}\s*(?:"([^"]*)"\s*)?(<\||[*o<])?(--|\.\.)(\|>|[*>]|o(?![\p{L}\p{N}_]))?\s*(?:"([^"]*)"\s*)?${NAME}\s*(?::\s*(.+))?$`, 'u');
+
+function relationshipType(head: string | undefined, dashed: boolean): RelationshipType {
+  if (!head) return dashed ? 'link_dashed' : 'link_solid';
+  if (head.includes('|')) return dashed ? 'realization' : 'inheritance';
+  if (head === '*') return 'composition';
+  if (head === 'o') return 'aggregation';
+  return dashed ? 'dependency' : 'association';
+}
 
 export function parseClassDiagram(source: string): ClassDiagramAST {
   const stream = new TokenStream(source);
-  stream.expect(/^classDiagram\s*$/i, 'Expected "classDiagram"');
+  stream.expect(CLASS_HEADER, 'Expected "classDiagram"');
 
-  const ast: ClassDiagramAST = { classes: new Map(), relationships: [], namespaces: [] };
-
-  while (!stream.isAtEnd()) {
-    const line = stream.peek()!.trim();
-
-    // direction
-    const dirMatch = line.match(/^direction\s+(TD|TB|BT|LR|RL)$/i);
-    if (dirMatch) { stream.advance(); ast.direction = dirMatch[1].toUpperCase() as Direction; continue; }
-
-    // namespace
-    const nsMatch = line.match(/^namespace\s+(\S+)\s*\{?\s*$/);
-    if (nsMatch) { stream.advance(); ast.namespaces.push(parseNamespace(nsMatch[1], stream, ast)); continue; }
-
-    // class with body
-    const classBodyMatch = line.match(/^class\s+(\S+?)(?:~(.+?)~)?\s*\{?\s*$/);
-    if (classBodyMatch && line.includes('{')) {
-      stream.advance();
-      const cls = ensure(classBodyMatch[1], ast);
-      if (classBodyMatch[2]) cls.generic = classBodyMatch[2];
-      parseClassBody(cls, stream);
-      continue;
-    }
-
-    // class declaration
-    const classDeclMatch = line.match(/^class\s+(\S+?)(?:~(.+?)~)?(?:\s*:\s*(.+))?$/);
-    if (classDeclMatch) {
-      stream.advance();
-      const cls = ensure(classDeclMatch[1], ast);
-      if (classDeclMatch[2]) cls.generic = classDeclMatch[2];
-      if (classDeclMatch[3]) cls.label = classDeclMatch[3];
-      continue;
-    }
-
-    // annotation: <<Interface>> ClassName
-    const annMatch = line.match(/^<<(.+?)>>\s+(\S+)$/);
-    if (annMatch) { stream.advance(); ensure(annMatch[2], ast).annotation = annMatch[1]; continue; }
-
-    // relationship
-    const rel = tryParseRelationship(line);
-    if (rel) { stream.advance(); ensure(rel.from, ast); ensure(rel.to, ast); ast.relationships.push(rel); continue; }
-
-    // member via colon syntax: ClassName : +method()
-    const memberMatch = line.match(/^(\S+)\s*:\s*(.+)$/);
-    if (memberMatch && !line.includes('--') && !line.includes('..')) {
-      stream.advance();
-      ensure(memberMatch[1], ast).members.push(parseMember(memberMatch[2].trim()));
-      continue;
-    }
-
-    stream.advance(); // skip unknown
-  }
-
+  const ast: ClassDiagramAST = { classes: new Map(), relationships: [], namespaces: [], skipped: [] };
+  parseStatements(stream, ast);
   return ast;
 }
 
 // ── Internals ───────────────────────────────────────────────────────────────
 
-function tryParseRelationship(line: string): ClassRelationship | null {
-  for (const [pattern, type, head] of RELATIONSHIP_PATTERNS) {
-    const idx = line.search(pattern);
-    if (idx === -1) continue;
+/** Reads to the end, or to the `}` of the namespace */
+function parseStatements(stream: TokenStream, ast: ClassDiagramAST, namespace?: NamespaceDef): void {
+  while (!stream.isAtEnd()) {
+    const line = stream.advance().trim();
+    if (namespace && line === '}') return;
 
-    const match = line.match(pattern)!;
-    let from = line.slice(0, idx).trim();
-    let rest = line.slice(idx + match[0].length).trim();
+    const dirMatch = line.match(/^direction\s+(TD|TB|BT|LR|RL)$/i);
+    if (dirMatch) { ast.direction = dirMatch[1].toUpperCase() as Direction; continue; }
 
-    let fromCardinality: string | undefined;
-    const fromCard = from.match(/^(.+?)\s+"(.+?)"$/);
-    if (fromCard) { from = fromCard[1].trim(); fromCardinality = fromCard[2]; }
+    const nsMatch = line.match(/^namespace\s+(\S+?)\s*\{$/);
+    if (nsMatch && !namespace) {
+      const inner: NamespaceDef = { id: nsMatch[1], classIds: [] };
+      ast.namespaces.push(inner);
+      parseStatements(stream, ast, inner);
+      continue;
+    }
 
-    let toCardinality: string | undefined;
-    const toCard = rest.match(/^"(.+?)"\s+(.+)$/);
-    if (toCard) { toCardinality = toCard[1]; rest = toCard[2]; }
+    const classMatch = line.match(CLASS);
+    if (classMatch) {
+      const [, id, generic, quotedLabel, bodyStart, bodyEnd, label] = classMatch;
+      const cls = ensure(id, ast, generic);
+      if (quotedLabel ?? label) cls.label = cleanLine(quotedLabel ?? label);
+      if (namespace && !cls.namespace) { cls.namespace = namespace.id; namespace.classIds.push(id); }
+      if (bodyStart && !bodyEnd && !parseClassBody(cls, stream)) ast.skipped.push(`class ${id} (without an end)`);
+      continue;
+    }
 
-    let to: string;
-    let label: string | undefined;
-    const labelMatch = rest.match(/^(\S+)\s*:\s*(.+)$/);
-    if (labelMatch) { to = labelMatch[1]; label = labelMatch[2].trim(); }
-    else { to = rest.split(/\s/)[0]; }
+    // annotation: <<Interface>> ClassName
+    const annMatch = line.match(ANNOTATION);
+    if (annMatch) { ensure(annMatch[2], ast, annMatch[3]).annotation = annMatch[1]; continue; }
 
-    if (!from || !to) continue;
-    return { from, to, type, head, label, fromCardinality, toCardinality };
+    if (parseRelationship(line, ast)) continue;
+
+    // member via colon syntax: ClassName : +method()
+    const memberMatch = line.match(MEMBER);
+    if (memberMatch && !/^acc(Title|Descr)$/.test(memberMatch[1])) {
+      ensure(memberMatch[1], ast, memberMatch[2]).members.push(parseMember(memberMatch[3]));
+      continue;
+    }
+
+    // These change how a diagram looks, not what it says
+    if (/^(?:style|classDef|cssClass|click|link|callback)\s|^acc(?:Title|Descr)\s*:/.test(line)) continue;
+
+    ast.skipped.push(line);
   }
-  return null;
+  if (namespace) ast.skipped.push(`namespace ${namespace.id} (without an end)`);
 }
 
-function parseClassBody(cls: ClassDef, stream: TokenStream): void {
+function parseRelationship(line: string, ast: ClassDiagramAST): boolean {
+  const match = line.match(RELATIONSHIP);
+  if (!match) return false;
+  const [, from, fromGeneric, fromCardinality, left, middle, right, toCardinality, to, toGeneric, label] = match;
+  // One end has the head. Two are not drawn.
+  if (left && right) return false;
+
+  ensure(from, ast, fromGeneric);
+  ensure(to, ast, toGeneric);
+  ast.relationships.push({
+    from, to,
+    type: relationshipType(left ?? right, middle === '..'),
+    head: left ? 'from' : right ? 'to' : undefined,
+    label: label && cleanLine(label),
+    fromCardinality, toCardinality,
+  });
+  return true;
+}
+
+/** Reads to the `}`. Returns whether there was one. */
+function parseClassBody(cls: ClassDef, stream: TokenStream): boolean {
   while (!stream.isAtEnd()) {
     const line = stream.peek()!.trim();
-    if (line === '}') { stream.advance(); return; }
+    if (line === '}') { stream.advance(); return true; }
     stream.advance();
     if (!line) continue;
 
@@ -176,6 +176,7 @@ function parseClassBody(cls: ClassDef, stream: TokenStream): void {
 
     cls.members.push(parseMember(line));
   }
+  return false;
 }
 
 function parseMember(raw: string): ClassMember {
@@ -206,19 +207,9 @@ function parseMember(raw: string): ClassMember {
   return { name, visibility, type: returnType, isMethod, isStatic, isAbstract, parameters, returnType, raw };
 }
 
-function parseNamespace(id: string, stream: TokenStream, ast: ClassDiagramAST): NamespaceDef {
-  const ns: NamespaceDef = { id, classIds: [] };
-  while (!stream.isAtEnd()) {
-    const line = stream.peek()!.trim();
-    if (line === '}') { stream.advance(); break; }
-    const classMatch = line.match(/^class\s+(\S+)/);
-    if (classMatch) { ensure(classMatch[1], ast).namespace = id; ns.classIds.push(classMatch[1]); }
-    stream.advance();
-  }
-  return ns;
-}
-
-function ensure(id: string, ast: ClassDiagramAST): ClassDef {
-  if (!ast.classes.has(id)) ast.classes.set(id, { id, members: [] });
-  return ast.classes.get(id)!;
+function ensure(id: string, ast: ClassDiagramAST, generic?: string): ClassDef {
+  let cls = ast.classes.get(id);
+  if (!cls) ast.classes.set(id, cls = { id, members: [] });
+  if (generic) cls.generic = generic;
+  return cls;
 }

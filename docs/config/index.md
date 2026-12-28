@@ -239,4 +239,5 @@ const svg = render(`graph TD
 // svg is a string containing <svg>...</svg>
 ```
 
-Returns `null` if the diagram type is not recognized.
+Returns `null` if the diagram type or a part of the diagram is not understood. Use `onSkipped` to get
+the lines, and `lenient: true` to draw the rest anyway.

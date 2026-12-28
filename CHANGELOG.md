@@ -5,15 +5,29 @@
 ### Added
 
 - `idPrefix`, for pages that show the same diagram twice through `render()`
+- Flowcharts: `A & B --> C`, `A -- text --> B`, `A <--> B`, `A ~~~ B`, `A:::name`, `;` between statements, names in any language, `A-->B` without spaces, and a header without a direction
+- Labels: quotes, `<br/>` and codes such as `#quot;` are read as in Mermaid
+- Sequence diagrams: `A->>+B`, messages without text, and `autonumber`
+- Class diagrams: classes with members inside a namespace, and labels of classes
+- Edges from a node to itself, more edges between the same two nodes, and subgraphs around other subgraphs are drawn
+- Comments, `%%{init}%%` and frontmatter with settings are allowed before a diagram
+- `lenient` and `onSkipped`, see below
 - `generateDarkModeStyles`, which the documentation described, can now be imported
 
 ### Changed
 
+- **A diagram is no longer drawn with parts of it missing.** When something is not understood, the code block is shown and the lines are written as a warning. Set `lenient: true` to draw the rest, as before
+- `subgraph Front of house` has the whole text as its title, as in Mermaid. Before, the first word was the ID. Write `subgraph front [Front of house]` for that
+- `.mmd` files that are not understood stop the build with a message about the lines
+- Diagrams with more than 500 edges, 50,000 characters, or 2,000 characters in a line are not drawn
 - The project has moved to [30Blackbirds](https://github.com/30Blackbirds/vitepress-plugin-diagram)
 - `vite` and `vue` are listed as optional peer dependencies, since the Vite plugin and the preview component use them
 
 ### Fixed
 
+- A subgraph only has its own nodes inside it
+- Participants with names such as `Parser` and `Option` are not taken for blocks
+- What comes after an inner block in a sequence diagram stays in the outer one
 - Arrowheads are visible. They were hidden behind the nodes
 - Labels on edges are visible too, with a background that fits and room between the nodes. Diagrams with labels are laid out a little differently
 - In class diagrams, the arrowhead is at the right end: `Animal <|-- Dog` points at `Animal`. `<|..` and `<..` are read correctly

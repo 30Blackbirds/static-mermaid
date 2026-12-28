@@ -9,9 +9,12 @@ export function viteDiagramPlugin(options?: RenderOptions): Plugin {
     transform(code, id) {
       if (!id.endsWith('.mmd')) return null;
 
-      const svg = render(code, options);
-      if (svg) return { code: `export default ${JSON.stringify(svg)};`, map: null };
-      return null;
+      let skipped: string[] = [];
+      const svg = render(code, { ...options, onSkipped: (lines) => { skipped = lines; options?.onSkipped?.(lines); } });
+      const problem = `Not understood in the diagram:\n${skipped.join('\n') || 'the type of diagram'}`;
+      if (!svg) this.error(problem);
+      if (skipped.length > 0) this.warn(problem);
+      return { code: `export default ${JSON.stringify(svg)};`, map: null };
     },
   };
 }
