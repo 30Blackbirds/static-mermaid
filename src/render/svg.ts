@@ -1,5 +1,5 @@
 import type { Theme } from './theme.js';
-import { escapeXml } from '../util/text.js';
+import { escapeXml, hash } from '../util/text.js';
 import { lighten, darken } from '../util/color.js';
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
@@ -7,7 +7,7 @@ import { lighten, darken } from '../util/color.js';
 function attrs(a: Record<string, string | number | undefined>): string {
   return Object.entries(a)
     .filter(([, v]) => v !== undefined)
-    .map(([k, v]) => `${k}="${String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"`)
+    .map(([k, v]) => `${k}="${String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')}"`)
     .join(' ');
 }
 
@@ -111,11 +111,21 @@ export function path(d: string, opts: LineOpts & { fill?: string } = {}): string
 
 export function defs(content: string): string { return `<defs>\n${content}\n</defs>`; }
 
-export function wrap(content: string, width: number, height: number, padding = 20, styleBlock?: string): string {
+/** What a screen reader says about a diagram. The id is for the description. */
+export interface SpokenText {
+  title: string;
+  description?: string;
+  id: string;
+}
+
+export function wrap(content: string, width: number, height: number, spoken: SpokenText, styleBlock?: string, padding = 20): string {
   const w = width + padding * 2, h = height + padding * 2;
+  const { title, description, id } = spoken;
   const parts = [
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img">`,
+    `<svg ${attrs({ xmlns: 'http://www.w3.org/2000/svg', viewBox: `0 0 ${w} ${h}`, width: w, height: h, role: 'img', 'aria-label': title, 'aria-describedby': description && id })}>`,
   ];
+  // Not a <title>, as browsers show that one as a tooltip over the whole diagram
+  if (description) parts.push(`<desc id="${escapeXml(id)}">${escapeXml(description)}</desc>`);
   if (styleBlock) parts.push(`<style>${styleBlock}</style>`);
   parts.push(
     `<g transform="translate(${padding},${padding})">`,
@@ -135,24 +145,29 @@ export function shadowFilter(): string {
 // ── Gradient helpers ────────────────────────────────────────────────────────
 
 export function gradientDef(id: string, topColor: string, bottomColor: string): string {
-  return `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${topColor}"/><stop offset="100%" stop-color="${bottomColor}"/></linearGradient>`;
+  return `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop ${attrs({ offset: '0%', 'stop-color': topColor })}/><stop ${attrs({ offset: '100%', 'stop-color': bottomColor })}/></linearGradient>`;
 }
 
-/** Generate gradient defs for a set of hex fill colors. IDs are `grad-{hex without #}`. */
+/** `grad-e6f5f0` for a hex color, and a short name for others, such as `var(--brand)` */
+function gradientId(color: string): string {
+  return `grad-${/^#\w+$/.test(color) ? color.slice(1) : hash(color)}`;
+}
+
+/** Generate gradient defs for a set of fill colors. A color that is not hex stays the same all the way. */
 export function nodeGradientDefs(colors: string[]): string {
   const unique = [...new Set(colors)];
-  return unique.map((c) => gradientDef(`grad-${c.slice(1)}`, lighten(c, 14), darken(c, 10))).join('\n');
+  return unique.map((c) => gradientDef(gradientId(c), lighten(c, 14), darken(c, 10))).join('\n');
 }
 
-/** Returns `url(#grad-{hex without #})` for use as a fill attribute. */
+/** Returns `url(#grad-…)` for use as a fill attribute. */
 export function gradientFill(color: string): string {
-  return `url(#grad-${color.slice(1)})`;
+  return `url(#${gradientId(color)})`;
 }
 
 // ── Arrow markers ───────────────────────────────────────────────────────────
 
 export function arrowDefs(theme: Theme): string {
-  const c = theme.arrowColor;
+  const c = escapeXml(theme.arrowColor);
   return [
     `<marker id="arrow-normal" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="${c}" class="vp-d-arrow-filled"/></marker>`,
     `<marker id="arrow-open" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10" fill="none" stroke="${c}" stroke-width="1.5" class="vp-d-arrow-stroke"/></marker>`,

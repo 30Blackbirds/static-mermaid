@@ -25,6 +25,8 @@ export default defineConfig({
 });
 ```
 
+A color can be anything that CSS knows, such as `#abc`, `teal` or `var(--vp-c-brand-1)`. Colors in hex get a light gradient, and others are flat. The default colors have a contrast of at least 4.5:1 for text and 3:1 for lines.
+
 ## Dark mode
 
 Diagrams use CSS classes on all SVG elements (e.g. `vp-d-process`, `vp-d-decision`). To enable dark mode, add CSS rules that override colors when `.dark` is on an ancestor. SVG presentation attributes have lower specificity than CSS rules, so the overrides work automatically.
@@ -93,24 +95,24 @@ Diagrams render with `width`, `height`, and `viewBox` attributes. The wrapper `<
 | `processFill` | `#e6f5f0` | Fill for rect, rounded, subroutine, hexagon |
 | `processStroke` | `#2a9d8f` | Stroke for process nodes |
 | `decisionFill` | `#fdebd0` | Fill for diamond nodes |
-| `decisionStroke` | `#e76f51` | Stroke for diamond nodes |
+| `decisionStroke` | `#d95f40` | Stroke for diamond nodes |
 | `terminalFill` | `#e8f0e4` | Fill for circle, stadium nodes |
 | `terminalStroke` | `#588157` | Stroke for terminal nodes |
 | `dataFill` | `#ede4f5` | Fill for parallelogram, cylinder |
 | `dataStroke` | `#7c6a93` | Stroke for data nodes |
 | `nodeTextColor` | `#264653` | Node label text color |
 | `subgraphFill` | `#f6f7f8` | Subgraph background |
-| `subgraphStroke` | `#bcc5ce` | Subgraph border |
+| `subgraphStroke` | `#80929e` | Subgraph border |
 | `subgraphLabelColor` | `#5c6b77` | Subgraph label text |
 
 ## Edge theme
 
 | Property | Default | Description |
 | -------- | ------- | ----------- |
-| `edgeColor` | `#8fa3b0` | Edge line color |
+| `edgeColor` | `#6a8291` | Edge line color |
 | `edgeLabelColor` | `#4a5c6a` | Edge label text |
 | `edgeLabelBg` | `#ffffffdd` | Edge label background |
-| `arrowColor` | `#8fa3b0` | Arrowhead fill |
+| `arrowColor` | `#6a8291` | Arrowhead fill |
 
 ## Sequence diagram theme
 
@@ -120,13 +122,13 @@ Diagrams render with `width`, `height`, and `viewBox` attributes. The wrapper `<
 | `participantStroke` | `#2a9d8f` | Participant box border |
 | `participantTextColor` | `#264653` | Participant label color |
 | `actorColor` | `#2a9d8f` | Actor stick figure color |
-| `lifeline` | `#c4cfd6` | Lifeline dash color |
+| `lifeline` | `#80929e` | Lifeline dash color |
 | `activationFill` | `#b7dfd5` | Activation bar fill |
 | `noteFill` | `#fdf6e3` | Note background |
-| `noteStroke` | `#dda15e` | Note border |
+| `noteStroke` | `#b5782f` | Note border |
 | `noteTextColor` | `#5a3e1b` | Note text color |
 | `messageLabelColor` | `#264653` | Message label text |
-| `blockStroke` | `#8fa3b0` | Fragment block border |
+| `blockStroke` | `#6a8291` | Fragment block border |
 | `blockLabelFill` | `#eef1f4` | Fragment label background |
 | `blockLabelColor` | `#4a5c6a` | Fragment label text |
 
@@ -134,7 +136,7 @@ Diagrams render with `width`, `height`, and `viewBox` attributes. The wrapper `<
 
 | Property | Default | Description |
 | -------- | ------- | ----------- |
-| `classHeaderFill` | `#2a9d8f` | Class header background |
+| `classHeaderFill` | `#1a6e63` | Class header background |
 | `classHeaderTextColor` | `#ffffff` | Class header text |
 | `classBodyFill` | `#fdfdfd` | Class body background |
 | `classStroke` | `#2a9d8f` | Class border |
@@ -142,7 +144,7 @@ Diagrams render with `width`, `height`, and `viewBox` attributes. The wrapper `<
 | `classSectionStroke` | `#dfe5ea` | Section divider |
 | `annotationColor` | `#6b7f8e` | Stereotype annotation |
 | `namespaceFill` | `#f6f7f8` | Namespace background |
-| `namespaceStroke` | `#8fa3b0` | Namespace border |
+| `namespaceStroke` | `#6a8291` | Namespace border |
 | `namespaceLabelColor` | `#4a5c6a` | Namespace label text |
 | `relationLabelColor` | `#4a5c6a` | Relationship label |
 
@@ -221,7 +223,7 @@ Features:
 - **Preview / Code tabs** — toggle between rendered diagram and mermaid source
 - **Fullscreen** — open in a full-screen overlay with pan & zoom
 - **Pan & zoom** — scroll to zoom (0.1x–10x), drag to pan, reset button
-- **Keyboard** — Esc to close fullscreen
+- **Keyboard** — in fullscreen: `+` and `-` to zoom, arrow keys to pan, `0` to reset, Esc to close
 
 ## Standalone usage
 

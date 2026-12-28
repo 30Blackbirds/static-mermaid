@@ -1,6 +1,8 @@
 import type { LayoutResult } from '../layout/types.js';
 import type { Message, Note, Block } from '../parse/sequence.js';
 import type { Theme } from './theme.js';
+import { escapeXml } from '../util/text.js';
+import { measureLabelSize } from './measure.js';
 import { rect, roundRect, line, text, path, defs, arrowDefs, shadowFilter, nodeGradientDefs, gradientFill } from './svg.js';
 
 const BLOCK_LABEL_CHAR_WIDTH = 8;
@@ -31,7 +33,12 @@ export function renderSequence(layout: LayoutResult, theme: Theme): string {
 
     if (group.label && group.label !== block.type) {
       const cond = group.label.replace(/^[^\[]*\[/, '').replace(/\]$/, '');
-      if (cond) out.push(text(group.x + labelW + 8, group.y + 14, cond, { fill: theme.blockLabelColor, fontSize: 11, textAnchor: 'start', dominantBaseline: 'auto', cssClass: 'vp-d-block-label' }));
+      if (cond) {
+        // The lifelines would go through the text
+        const { width } = measureLabelSize(cond);
+        out.push(rect(group.x + labelW + 4, group.y + 2, width, BLOCK_LABEL_HEIGHT - 4, { fill: theme.edgeLabelBg, stroke: 'none', rx: 3, cssClass: 'vp-d-edge-label-bg' }));
+        out.push(text(group.x + labelW + 8, group.y + 14, cond, { fill: theme.blockLabelColor, fontSize: 11, textAnchor: 'start', dominantBaseline: 'auto', cssClass: 'vp-d-block-label' }));
+      }
     }
   }
 
@@ -45,7 +52,7 @@ export function renderSequence(layout: LayoutResult, theme: Theme): string {
     if (data.type === 'actor') {
       const cx = node.x, headY = y + 8;
       out.push('<g class="vp-d-actor">');
-      out.push(`<circle cx="${cx}" cy="${headY}" r="6" fill="none" stroke="${theme.actorColor}" stroke-width="1.5"/>`);
+      out.push(`<circle cx="${cx}" cy="${headY}" r="6" fill="none" stroke="${escapeXml(theme.actorColor)}" stroke-width="1.5"/>`);
       out.push(line(cx, headY + 6, cx, headY + 18, { stroke: theme.actorColor, strokeWidth: 1.5 }));
       out.push(line(cx - 10, headY + 10, cx + 10, headY + 10, { stroke: theme.actorColor, strokeWidth: 1.5 }));
       out.push(line(cx, headY + 18, cx - 8, headY + 28, { stroke: theme.actorColor, strokeWidth: 1.5 }));

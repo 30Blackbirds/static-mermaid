@@ -1,19 +1,18 @@
-/** Lighten a hex color by `amount` (0–255). */
-export function lighten(hex: string, amount: number): string {
-  return adjustChannels(hex, amount);
+/** Lighten a hex color by `amount` (0–255). Other colors, such as `var(--brand)`, are left as they are. */
+export function lighten(color: string, amount: number): string {
+  return adjustChannels(color, amount);
 }
 
-/** Darken a hex color by `amount` (0–255). */
-export function darken(hex: string, amount: number): string {
-  return adjustChannels(hex, -amount);
+/** Darken a hex color by `amount` (0–255). Other colors, such as `var(--brand)`, are left as they are. */
+export function darken(color: string, amount: number): string {
+  return adjustChannels(color, -amount);
 }
 
-function adjustChannels(hex: string, delta: number): string {
-  const h = hex.startsWith('#') ? hex.slice(1) : hex;
-  const r = clamp(parseInt(h.slice(0, 2), 16) + delta);
-  const g = clamp(parseInt(h.slice(2, 4), 16) + delta);
-  const b = clamp(parseInt(h.slice(4, 6), 16) + delta);
-  return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
+function adjustChannels(color: string, delta: number): string {
+  if (!/^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i.test(color)) return color;
+  const hex = color.length < 7 ? color.slice(1).replace(/./g, '$&$&') : color.slice(1);
+  const channels = [0, 2, 4].map((i) => clamp(parseInt(hex.slice(i, i + 2), 16) + delta).toString(16).padStart(2, '0'));
+  return `#${channels.join('')}${hex.slice(6)}`;
 }
 
 function clamp(v: number): number {

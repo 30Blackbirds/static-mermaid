@@ -108,7 +108,7 @@ The DiagramPreview component provides:
 - **Preview / Code tabs** — switch between rendered diagram and source
 - **Fullscreen** — open diagram in a full-screen overlay
 - **Pan & zoom** — scroll to zoom (0.1x–10x), drag to pan, reset button
-- **Keyboard** — press Esc to close fullscreen
+- **Keyboard** — in fullscreen: `+` and `-` to zoom, arrow keys to pan, `0` to reset, Esc to close
 
 ### Dark mode
 
