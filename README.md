@@ -2,14 +2,14 @@
 
 [![npm version](https://img.shields.io/npm/v/static-mermaid)](https://www.npmjs.com/package/static-mermaid)
 [![npm downloads](https://img.shields.io/npm/dm/static-mermaid)](https://www.npmjs.com/package/static-mermaid)
-[![CI](https://github.com/30Blackbirds/vitepress-plugin-diagram/actions/workflows/ci.yml/badge.svg)](https://github.com/30Blackbirds/vitepress-plugin-diagram/actions/workflows/ci.yml)
+[![CI](https://github.com/30Blackbirds/static-mermaid/actions/workflows/ci.yml/badge.svg)](https://github.com/30Blackbirds/static-mermaid/actions/workflows/ci.yml)
 [![license](https://img.shields.io/npm/l/static-mermaid)](LICENSE)
 
 Mermaid diagrams at build time, for VitePress, Astro, Docusaurus and more. Write standard Mermaid syntax in fenced code blocks and get static SVG output — no mermaid.js runtime, no browser, no headless Chrome.
 
 > This package was called `vitepress-plugin-mermaid-diagram` until version 0.4. To move, install `static-mermaid` and change the name in your imports.
 
-[Live Demo](https://30blackbirds.github.io/vitepress-plugin-diagram/) | [npm](https://www.npmjs.com/package/static-mermaid) | [GitHub](https://github.com/30Blackbirds/vitepress-plugin-diagram)
+[Live Demo](https://30blackbirds.github.io/static-mermaid/) | [npm](https://www.npmjs.com/package/static-mermaid) | [GitHub](https://github.com/30Blackbirds/static-mermaid)
 
 ## Features
 
@@ -72,7 +72,7 @@ export default defineConfig({
 ```
 
 Using Astro, Docusaurus, Eleventy or something else with remark or MDX? See
-[Other site generators](https://30blackbirds.github.io/vitepress-plugin-diagram/guide/other-generators).
+[Other site generators](https://30blackbirds.github.io/static-mermaid/guide/other-generators).
 
 Any fenced code block with the language `mermaid` or `diagram` is rendered to static SVG at build time. The output is wrapped in a `<div class="vp-diagram">` with responsive inline styles.
 
@@ -251,7 +251,7 @@ import diagram from './architecture.mmd'
 ## Configuration
 
 All theme colors and layout options, with their defaults, are listed in the
-[configuration guide](https://30blackbirds.github.io/vitepress-plugin-diagram/config/).
+[configuration guide](https://30blackbirds.github.io/static-mermaid/config/).
 
 ## API
 
