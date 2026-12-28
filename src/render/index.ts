@@ -36,7 +36,7 @@ export function renderSVG(
   const { title = NAMES[kind], description } = spoken;
   const own = `${idPrefix}d${hash(content + title + (description ?? ''))}-`;
   const styleBlock = dark ? generateDarkModeStyles(dark) : undefined;
-  return wrap(withOwnIds(content, own), layout.width, layout.height, { title, description, id: `${own}description` }, styleBlock);
+  return wrap(withOwnIds(content, own), layout.width, layout.height, { title, description, id: `${own}description` }, theme.fontFamily, styleBlock);
 }
 
 export { defaultTheme, darkTheme, darkModeCSS, generateDarkModeStyles, type Theme } from './theme.js';

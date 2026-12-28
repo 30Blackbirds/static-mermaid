@@ -118,11 +118,11 @@ export interface SpokenText {
   id: string;
 }
 
-export function wrap(content: string, width: number, height: number, spoken: SpokenText, styleBlock?: string, padding = 20): string {
+export function wrap(content: string, width: number, height: number, spoken: SpokenText, fontFamily: string, styleBlock?: string, padding = 20): string {
   const w = width + padding * 2, h = height + padding * 2;
   const { title, description, id } = spoken;
   const parts = [
-    `<svg ${attrs({ xmlns: 'http://www.w3.org/2000/svg', viewBox: `0 0 ${w} ${h}`, width: w, height: h, role: 'img', 'aria-label': title, 'aria-describedby': description && id })}>`,
+    `<svg ${attrs({ xmlns: 'http://www.w3.org/2000/svg', viewBox: `0 0 ${w} ${h}`, width: w, height: h, 'font-family': fontFamily, role: 'img', 'aria-label': title, 'aria-describedby': description && id })}>`,
   ];
   // Not a <title>, as browsers show that one as a tooltip over the whole diagram
   if (description) parts.push(`<desc id="${escapeXml(id)}">${escapeXml(description)}</desc>`);

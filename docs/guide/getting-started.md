@@ -1,5 +1,7 @@
 # Getting Started
 
+This page is for VitePress. There is another one for [Astro, Docusaurus, Eleventy and others](/guide/other-generators).
+
 ## Installation
 
 ```bash

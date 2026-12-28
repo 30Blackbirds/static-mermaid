@@ -3,7 +3,7 @@ import { writeFileSync } from 'fs'
 import { darkTheme, generateDarkModeStyles } from './src/render/theme'
 
 export default defineConfig({
-  entry: ['src/index.ts'],
+  entry: ['src/index.ts', 'src/remark.ts', 'src/satteri.ts'],
   format: ['esm'],
   dts: true,
   clean: true,
