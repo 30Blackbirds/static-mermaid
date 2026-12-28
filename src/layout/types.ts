@@ -27,6 +27,8 @@ export interface LayoutGroup {
   height: number;
   label?: string;
   data: unknown;
+  /** The lines between the parts of a sequence block, such as `else` */
+  dividers?: { y: number; label?: string }[];
 }
 
 export interface LayoutResult {
