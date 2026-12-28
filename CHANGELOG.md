@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `remarkDiagram`, from `vitepress-plugin-mermaid-diagram/remark`, for Docusaurus and others with remark or MDX
+- `satteriDiagram`, from `vitepress-plugin-mermaid-diagram/satteri`, for Astro 7
+- A guide for [other site generators](https://30blackbirds.github.io/vitepress-plugin-diagram/guide/other-generators)
+
+### Changed
+
+- Dark mode also works when the page has `data-theme="dark"`, as in Docusaurus and Starlight
+- `markdown-it` is an optional peer dependency, since the new plugins do not use it
+
+### Fixed
+
+- The text on edges, messages and notes has the font of the theme. It took the font of the page, which could be wider than the room for it
+
 ## 0.4.0 - 2026-12-28
 
 ### Added

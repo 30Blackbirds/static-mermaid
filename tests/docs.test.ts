@@ -6,6 +6,15 @@ const guide = readFileSync('docs/config/index.md', 'utf8');
 const readme = readFileSync('README.md', 'utf8');
 
 describe('documentation', () => {
+  it('imports the plugins for other generators from where they are', async () => {
+    const page = readFileSync('docs/guide/other-generators.md', 'utf8');
+    const imports = [...page.matchAll(/import \{ (\w+) \} from 'vitepress-plugin-mermaid-diagram(?:\/(\w+))?'/g)];
+    expect(new Set(imports.map(([, name]) => name))).toEqual(new Set(['diagramPlugin', 'remarkDiagram', 'satteriDiagram']));
+    for (const [, name, entry = 'index'] of imports) {
+      expect(await import(`../src/${entry}.ts`), name).toHaveProperty(name);
+    }
+  });
+
   it('lists the colors with their defaults', () => {
     const rows = [...guide.matchAll(/^\| `(\w+)` \| `(#\w+)` \|/gm)];
     expect(rows.length).toBeGreaterThan(30);

@@ -23,6 +23,7 @@ export default defineConfig({
           text: 'Introduction',
           items: [
             { text: 'Getting Started', link: '/guide/getting-started' },
+            { text: 'Other Site Generators', link: '/guide/other-generators' },
             { text: 'How It Works', link: '/guide/how-it-works' },
             { text: 'Mermaid Syntax', link: '/guide/mermaid-syntax' },
             { text: 'Sugiyama Algorithm', link: '/guide/sugiyama' },

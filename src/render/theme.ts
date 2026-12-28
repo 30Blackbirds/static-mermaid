@@ -173,7 +173,8 @@ export const darkTheme: Theme = {
 };
 
 /**
- * Generate CSS rules that override diagram colors when an ancestor has `.dark`.
+ * Generate CSS rules that override diagram colors when an ancestor has the class `dark`, as in
+ * VitePress, or `data-theme="dark"`, as in Docusaurus and Starlight.
  * Inline SVG presentation attributes have lower specificity than CSS rules,
  * so these selectors override the light-mode fill/stroke attributes automatically.
  */
@@ -220,7 +221,7 @@ export function generateDarkModeStyles(theme: Theme): string {
     `.dark .vp-d-namespace{fill:${dark.namespaceFill};stroke:${dark.namespaceStroke}}`,
     `.dark .vp-d-namespace-label{fill:${dark.namespaceLabelColor}}`,
     `.dark .vp-d-relation-label{fill:${dark.relationLabelColor}}`,
-  ].join('\n');
+  ].join('\n').replace(/\.dark /g, ':is(.dark,[data-theme="dark"]) ');
 }
 
 /**

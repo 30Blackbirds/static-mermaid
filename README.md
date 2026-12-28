@@ -19,6 +19,7 @@ Build-time Mermaid diagram renderer for VitePress. Write standard Mermaid syntax
 - **Dark mode** — built-in dark theme with CSS class overrides, works with VitePress theme switching
 - **Preview component** — optional DiagramPreview with code view, fullscreen, pan & zoom
 - **Multiline labels** — use `\n` in node labels for multi-line text via `<tspan>`
+- **Not only VitePress** — also for Astro, Docusaurus, Eleventy, and others with remark, MDX or markdown-it
 - **TypeScript-first** — fully typed API with exported types for everything
 
 ### Supported diagrams
@@ -67,6 +68,9 @@ export default defineConfig({
   },
 })
 ```
+
+Using Astro, Docusaurus, Eleventy or something else with remark or MDX? See
+[Other site generators](https://30blackbirds.github.io/vitepress-plugin-diagram/guide/other-generators).
 
 Any fenced code block with the language `mermaid` or `diagram` is rendered to static SVG at build time. The output is wrapped in a `<div class="vp-diagram">` with responsive inline styles.
 
@@ -261,6 +265,12 @@ Options:
 - `lenient` — draw a diagram even when parts of it are not understood, and leave those parts out (default: `false`, which shows the code block instead)
 - `onSkipped` — called with the lines that are not understood (default: a warning in the build)
 - `idPrefix` — put before the ids in the SVG. Only needed when `render()` gives the same diagram to a page twice
+
+### `remarkDiagram(options?)` and `satteriDiagram(options?)`
+
+The same for remark, from `vitepress-plugin-mermaid-diagram/remark`, and for Sätteri, the Markdown
+parser in Astro, from `vitepress-plugin-mermaid-diagram/satteri`. Both work in MDX too. They take the
+options above, but not `preview` and `darkTheme`.
 
 ### `viteDiagramPlugin(options?)`
 

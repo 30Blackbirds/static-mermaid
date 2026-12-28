@@ -1,6 +1,13 @@
 import { describe, it, expect } from 'vitest';
 import { render, darkTheme } from '../src/index';
 
+describe('font', () => {
+  it('is the one of the theme for all text, not the one of the page', () => {
+    const svg = render('sequenceDiagram\nFan->>Shop: Buy', { theme: { fontFamily: 'Georgia, "Times New Roman"' } });
+    expect(svg).toMatch(/^<svg [^>]*font-family="Georgia, &quot;Times New Roman&quot;"/);
+  });
+});
+
 describe('render()', () => {
   it('renders a flowchart to SVG', () => {
     const svg = render(`graph TD
@@ -67,7 +74,7 @@ describe('dark mode', () => {
   it('includes dark mode styles by default', () => {
     const svg = render('graph TD\n  A --> B')!;
     expect(svg).toContain('<style>');
-    expect(svg).toContain('.dark .vp-d-process');
+    expect(svg).toContain(':is(.dark,[data-theme="dark"]) .vp-d-process');
   });
 
   it('can be disabled with darkTheme: false', () => {
