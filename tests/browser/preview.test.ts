@@ -60,4 +60,53 @@ describe.each([chromium, firefox, webkit].map((type) => [type.name(), type] as c
     expect(new Set(ids).size).toBe(ids.length);
     await page.close();
   });
+
+  it('has names for a screen reader, also in fullscreen', async () => {
+    const diagram = (await open()).first();
+    const image = diagram.getByRole('img', { name: 'Flowchart' });
+    const text = await image.evaluate((svg) => document.getElementById(svg.getAttribute('aria-describedby')!)!.textContent);
+    expect(text).toContain('→');
+
+    const [preview, code] = [diagram.getByRole('button', { name: 'Preview' }), diagram.getByRole('button', { name: 'Code' })];
+    await code.click();
+    expect(await preview.getAttribute('aria-pressed')).toBe('false');
+    expect(await code.getAttribute('aria-pressed')).toBe('true');
+
+    await diagram.getByRole('button', { name: 'Fullscreen' }).click();
+    const copy = page.getByRole('dialog', { name: 'Diagram' }).getByRole('img', { name: 'Flowchart' });
+    expect(await copy.evaluate((svg) => svg.querySelector('desc')!.id === svg.getAttribute('aria-describedby'))).toBe(true);
+    await page.close();
+  });
+
+  it('can be used with the keyboard in fullscreen', async () => {
+    const button = (await open()).first().getByRole('button', { name: 'Fullscreen' });
+    await button.focus();
+    await page.keyboard.press('Enter');
+    const dialog = page.getByRole('dialog', { name: 'Diagram' });
+    const view = () => dialog.locator('.vp-dp-fs-svg-wrap').evaluate((el) => {
+      const { a, e, f } = new DOMMatrix((el as HTMLElement).style.transform);
+      return { zoom: Number(a.toFixed(3)), x: e, y: f };
+    });
+    await dialog.waitFor();
+
+    await page.keyboard.press('+');
+    await page.keyboard.press('ArrowRight');
+    expect(await view()).toEqual({ zoom: 1.25, x: -60, y: 0 });
+    await page.keyboard.press('0');
+    expect(await view()).toEqual({ zoom: 1, x: 0, y: 0 });
+    await dialog.getByRole('button', { name: 'Zoom out' }).click();
+    expect(await view()).toEqual({ zoom: 0.8, x: 0, y: 0 });
+
+    // The focus never gets to the page behind
+    for (let i = 0; i < 8; i++) {
+      await page.keyboard.press('Tab');
+      expect(await page.evaluate(() => document.activeElement === document.body || !!document.activeElement!.closest('dialog'))).toBe(true);
+    }
+
+    await page.keyboard.press('Escape');
+    await dialog.waitFor({ state: 'detached' });
+    expect(await button.evaluate((el) => el === document.activeElement)).toBe(true);
+    expect(await page.evaluate(() => document.body.style.overflow)).toBe('');
+    await page.close();
+  });
 });

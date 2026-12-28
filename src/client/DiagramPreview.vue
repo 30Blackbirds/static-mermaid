@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { ref, onMounted, onBeforeUnmount, nextTick } from 'vue'
+import { ref, onBeforeUnmount, nextTick } from 'vue'
 
 const tab = ref<'preview' | 'code'>('preview')
 const fullscreen = ref(false)
-const overlay = ref<HTMLElement | null>(null)
+const overlay = ref<HTMLDialogElement | null>(null)
+const opener = ref<HTMLButtonElement | null>(null)
 
 let scale = 1
 let panX = 0
@@ -19,25 +20,24 @@ function openFullscreen() {
   isPanning = false
   fullscreen.value = true
   nextTick(() => {
+    // A modal dialog keeps the focus inside, and closes with Esc
+    overlay.value?.showModal()
     useOwnIds()
     applyTransform()
   })
   document.body.style.overflow = 'hidden'
 }
 
-function closeFullscreen() {
+/** Runs when the dialog has closed, by its button or by Esc */
+function onClosed() {
   fullscreen.value = false
   document.body.style.overflow = ''
+  // Safari does not remember a button that was clicked
+  opener.value?.focus()
 }
 
-function onKeydown(e: KeyboardEvent) {
-  if (e.key === 'Escape' && fullscreen.value) closeFullscreen()
-}
-
-onMounted(() => document.addEventListener('keydown', onKeydown))
 onBeforeUnmount(() => {
-  document.removeEventListener('keydown', onKeydown)
-  document.body.style.overflow = ''
+  if (fullscreen.value) document.body.style.overflow = ''
 })
 
 function getSvgContainer(): HTMLElement | null {
@@ -50,6 +50,7 @@ function useOwnIds() {
     if (el.id) el.id = `fs-${el.id}`
     for (const { name, value } of [...el.attributes]) {
       if (value.startsWith('url(#')) el.setAttribute(name, value.replace('#', '#fs-'))
+      if (name === 'aria-describedby') el.setAttribute(name, `fs-${value}`)
     }
   }
 }
@@ -59,11 +60,38 @@ function applyTransform() {
   if (el) el.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`
 }
 
-function onWheel(e: WheelEvent) {
-  e.preventDefault()
-  const delta = e.deltaY > 0 ? 0.9 : 1.1
-  scale = Math.min(Math.max(scale * delta, 0.1), 10)
+function zoom(factor: number) {
+  scale = Math.min(Math.max(scale * factor, 0.1), 10)
   applyTransform()
+}
+
+function pan(x: number, y: number) {
+  panX += x
+  panY += y
+  applyTransform()
+}
+
+function onWheel(e: WheelEvent) {
+  zoom(e.deltaY > 0 ? 0.9 : 1.1)
+}
+
+/** The arrows show more of the diagram on that side */
+const KEYS: Record<string, () => void> = {
+  '+': () => zoom(1.25),
+  '=': () => zoom(1.25),
+  '-': () => zoom(0.8),
+  '0': resetView,
+  ArrowLeft: () => pan(60, 0),
+  ArrowRight: () => pan(-60, 0),
+  ArrowUp: () => pan(0, 60),
+  ArrowDown: () => pan(0, -60),
+}
+
+function onKeydown(e: KeyboardEvent) {
+  const run = KEYS[e.key]
+  if (!run || e.ctrlKey || e.metaKey || e.altKey) return
+  e.preventDefault()
+  run()
 }
 
 function onPointerDown(e: PointerEvent) {
@@ -96,19 +124,27 @@ function resetView() {
   <div class="vp-diagram-preview">
     <div class="vp-dp-tabs">
       <button
+        type="button"
         :class="['vp-dp-tab', { active: tab === 'preview' }]"
+        :aria-pressed="tab === 'preview'"
         @click="tab = 'preview'"
       >Preview</button>
       <button
+        type="button"
         :class="['vp-dp-tab', { active: tab === 'code' }]"
+        :aria-pressed="tab === 'code'"
         @click="tab = 'code'"
       >Code</button>
       <button
+        ref="opener"
+        type="button"
         class="vp-dp-tab vp-dp-fullscreen-btn"
+        aria-haspopup="dialog"
+        aria-label="Fullscreen"
         @click="openFullscreen"
         title="Fullscreen"
       >
-        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+        <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
       </button>
     </div>
     <div v-show="tab === 'preview'" class="vp-dp-preview">
@@ -120,10 +156,13 @@ function resetView() {
   </div>
 
   <Teleport to="body">
-    <div
+    <dialog
       v-if="fullscreen"
       ref="overlay"
       class="vp-dp-fs-overlay"
+      aria-label="Diagram"
+      @close="onClosed"
+      @keydown="onKeydown"
       @wheel.prevent="onWheel"
       @pointerdown="onPointerDown"
       @pointermove="onPointerMove"
@@ -131,15 +170,17 @@ function resetView() {
       @pointercancel="onPointerUp"
     >
       <div class="vp-dp-fs-toolbar" @pointerdown.stop @pointerup.stop>
-        <button class="vp-dp-fs-btn" @click="resetView" title="Reset view">Reset</button>
-        <button class="vp-dp-fs-btn" @click="closeFullscreen" title="Close (Esc)">
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <button type="button" class="vp-dp-fs-btn" aria-label="Zoom out" title="Zoom out (-)" @click="zoom(0.8)">−</button>
+        <button type="button" class="vp-dp-fs-btn" aria-label="Zoom in" title="Zoom in (+)" @click="zoom(1.25)">+</button>
+        <button type="button" class="vp-dp-fs-btn" title="Reset view (0)" @click="resetView">Reset</button>
+        <button type="button" class="vp-dp-fs-btn" aria-label="Close" title="Close (Esc)" @click="overlay?.close()">
+          <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
       <div class="vp-dp-fs-svg-wrap">
         <slot name="preview" />
       </div>
-    </div>
+    </dialog>
   </Teleport>
 </template>
 
@@ -162,7 +203,7 @@ function resetView() {
   padding: 6px 16px;
   border: none;
   background: none;
-  color: var(--vp-c-text-3, #94a3b8);
+  color: var(--vp-c-text-2, #475569);
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
@@ -172,12 +213,19 @@ function resetView() {
 }
 
 .vp-dp-tab:hover {
-  color: var(--vp-c-text-2, #64748b);
+  color: var(--vp-c-text-1, #213547);
 }
 
 .vp-dp-tab.active {
-  color: var(--vp-c-brand-1, #3b82f6);
-  border-bottom-color: var(--vp-c-brand-1, #3b82f6);
+  color: var(--vp-c-brand-1, #2563eb);
+  border-bottom-color: var(--vp-c-brand-1, #2563eb);
+}
+
+.vp-dp-tab:focus-visible,
+.vp-dp-fs-btn:focus-visible,
+.vp-dp-source:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1, #2563eb);
+  outline-offset: -2px;
 }
 
 .vp-dp-fullscreen-btn {
@@ -219,7 +267,14 @@ function resetView() {
 .vp-dp-fs-overlay {
   position: fixed;
   inset: 0;
-  z-index: 9999;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: none;
+  color: inherit;
   background: var(--vp-c-bg, #fff);
   cursor: grab;
   overflow: hidden;
@@ -249,7 +304,7 @@ function resetView() {
   border: 1px solid var(--vp-c-divider, #e2e8f0);
   border-radius: 6px;
   background: var(--vp-c-bg-soft, #f8fafc);
-  color: var(--vp-c-text-2, #64748b);
+  color: var(--vp-c-text-2, #475569);
   font-size: 13px;
   font-family: var(--vp-font-family-base, system-ui, sans-serif);
   cursor: pointer;

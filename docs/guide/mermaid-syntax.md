@@ -107,6 +107,20 @@ graph TD
   A --> B
 ```
 
+### Name and description for screen readers
+
+A screen reader says what kind of diagram it is, and then what it shows: `River → Storm: yes; Storm → Encore`. Write your own with `accTitle` and `accDescr`, as in Mermaid. They work in all three types of diagrams:
+
+```mermaid
+graph LR
+  accTitle: From rehearsal to stage
+  accDescr: The band rehearses, and then plays if the venue is free.
+  A[Rehearse] --> B{Venue free?}
+  B -->|Yes| C[Play]
+```
+
+A longer description goes in braces: `accDescr { … }`, on as many lines as you like.
+
 ### Ignored directives
 
 The following are read but have no effect, because they only change how a diagram looks: `direction`, `classDef`, `class`, `:::name`, `style`, `linkStyle`, `click`. The same goes for `%%{init}%%` and frontmatter with settings.
@@ -295,6 +309,7 @@ Set `lenient: true` to draw the rest of the diagram anyway.
 - Sequence diagrams with participants, actors, messages, notes, and control blocks
 - Class diagrams with members, relationships, annotations, generics, and namespaces
 - Comments (`%%`)
+- `accTitle` and `accDescr`
 
 ### Not supported
 

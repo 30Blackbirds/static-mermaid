@@ -1,4 +1,5 @@
-import { detectDiagramType } from './parse/tokenizer.js';
+import { describeClassDiagram, describeFlowchart, describeSequence } from './describe.js';
+import { detectDiagramType, readAccessibility } from './parse/tokenizer.js';
 import { parseFlowchart } from './parse/flowchart.js';
 import { parseSequence } from './parse/sequence.js';
 import { parseClassDiagram } from './parse/class-diagram.js';
@@ -44,6 +45,8 @@ export function render(source: string, options?: RenderOptions): string | null {
   const type = detectDiagramType(source);
   if (!type) return null;
 
+  const { title, description: ownDescription } = readAccessibility(source);
+
   try {
     const theme: Theme = { ...defaultTheme, ...options?.theme };
     const dark: Theme | undefined = options?.darkTheme === false
@@ -62,22 +65,30 @@ export function render(source: string, options?: RenderOptions): string | null {
       return ast;
     };
     let layout: LayoutResult;
+    let description: string;
 
     switch (type) {
       case 'flowchart': {
         const ast = parseFlowchart(source);
         layout = layoutFlowchart(accept(ast, ast.edges), options?.flowchart);
+        description = describeFlowchart(ast);
         break;
       }
-      case 'sequence': layout = layoutSequence(accept(parseSequence(source)), options?.sequence); break;
+      case 'sequence': {
+        const ast = parseSequence(source);
+        layout = layoutSequence(accept(ast), options?.sequence);
+        description = describeSequence(ast);
+        break;
+      }
       case 'classDiagram': {
         const ast = parseClassDiagram(source);
         layout = layoutClassDiagram(accept(ast, ast.relationships), options?.classDiagram);
+        description = describeClassDiagram(ast);
         break;
       }
     }
 
-    return renderSVG(layout, type, theme, dark, options?.idPrefix);
+    return renderSVG(layout, type, theme, dark, options?.idPrefix, { title, description: ownDescription ?? description });
   } catch {
     return null;
   }

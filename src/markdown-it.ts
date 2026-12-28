@@ -31,7 +31,7 @@ export function diagramPlugin(md: MarkdownIt, options?: RenderOptions): void {
             return [
               '<DiagramPreview>',
               `<template #preview>${svg}</template>`,
-              `<template #code><pre class="vp-dp-source"><code>${escaped}</code></pre></template>`,
+              `<template #code><pre class="vp-dp-source" tabindex="0"><code>${escaped}</code></pre></template>`,
               '</DiagramPreview>',
             ].join('\n');
           }

@@ -64,7 +64,7 @@ export const defaultTheme: Theme = {
   nodeStroke: '#2a9d8f',
   nodeTextColor: '#264653',
   decisionFill: '#fdebd0',
-  decisionStroke: '#e76f51',
+  decisionStroke: '#d95f40',
   terminalFill: '#e8f0e4',
   terminalStroke: '#588157',
   processFill: '#e6f5f0',
@@ -72,14 +72,14 @@ export const defaultTheme: Theme = {
   dataFill: '#ede4f5',
   dataStroke: '#7c6a93',
   subgraphFill: '#f6f7f8',
-  subgraphStroke: '#bcc5ce',
+  subgraphStroke: '#80929e',
   subgraphLabelColor: '#5c6b77',
 
   // Edges
-  edgeColor: '#8fa3b0',
+  edgeColor: '#6a8291',
   edgeLabelColor: '#4a5c6a',
   edgeLabelBg: '#ffffffdd',
-  arrowColor: '#8fa3b0',
+  arrowColor: '#6a8291',
 
   // Text
   fontSize: 14,
@@ -90,18 +90,18 @@ export const defaultTheme: Theme = {
   participantStroke: '#2a9d8f',
   participantTextColor: '#264653',
   actorColor: '#2a9d8f',
-  lifeline: '#c4cfd6',
+  lifeline: '#80929e',
   activationFill: '#b7dfd5',
   noteFill: '#fdf6e3',
-  noteStroke: '#dda15e',
+  noteStroke: '#b5782f',
   noteTextColor: '#5a3e1b',
-  blockStroke: '#8fa3b0',
+  blockStroke: '#6a8291',
   blockLabelFill: '#eef1f4',
   blockLabelColor: '#4a5c6a',
   messageLabelColor: '#264653',
 
   // Class diagram
-  classHeaderFill: '#2a9d8f',
+  classHeaderFill: '#1a6e63',
   classHeaderTextColor: '#ffffff',
   classBodyFill: '#fdfdfd',
   classStroke: '#2a9d8f',
@@ -109,7 +109,7 @@ export const defaultTheme: Theme = {
   classSectionStroke: '#dfe5ea',
   annotationColor: '#6b7f8e',
   namespaceFill: '#f6f7f8',
-  namespaceStroke: '#8fa3b0',
+  namespaceStroke: '#6a8291',
   namespaceLabelColor: '#4a5c6a',
   relationLabelColor: '#4a5c6a',
 };
@@ -130,7 +130,7 @@ export const darkTheme: Theme = {
   dataFill: '#282036',
   dataStroke: '#a78bcc',
   subgraphFill: '#181e24',
-  subgraphStroke: '#3d4c56',
+  subgraphStroke: '#667b88',
   subgraphLabelColor: '#8fa3b0',
 
   // Edges
@@ -148,7 +148,7 @@ export const darkTheme: Theme = {
   participantStroke: '#4fd1c5',
   participantTextColor: '#e0e7ec',
   actorColor: '#4fd1c5',
-  lifeline: '#3d4c56',
+  lifeline: '#667b88',
   activationFill: '#234540',
   noteFill: '#332b18',
   noteStroke: '#dda15e',
@@ -159,7 +159,7 @@ export const darkTheme: Theme = {
   messageLabelColor: '#e0e7ec',
 
   // Class diagram
-  classHeaderFill: '#1f7a6e',
+  classHeaderFill: '#1a6e63',
   classHeaderTextColor: '#f0faf8',
   classBodyFill: '#181e24',
   classStroke: '#4fd1c5',
@@ -167,7 +167,7 @@ export const darkTheme: Theme = {
   classSectionStroke: '#3d4c56',
   annotationColor: '#8fa3b0',
   namespaceFill: '#181e24',
-  namespaceStroke: '#3d4c56',
+  namespaceStroke: '#667b88',
   namespaceLabelColor: '#b0c0ca',
   relationLabelColor: '#b0c0ca',
 };
@@ -177,7 +177,9 @@ export const darkTheme: Theme = {
  * Inline SVG presentation attributes have lower specificity than CSS rules,
  * so these selectors override the light-mode fill/stroke attributes automatically.
  */
-export function generateDarkModeStyles(dark: Theme): string {
+export function generateDarkModeStyles(theme: Theme): string {
+  // A value can only be a value, and not end the rule or the <style> that it is in
+  const dark = Object.fromEntries(Object.entries(theme).map(([name, value]) => [name, String(value).replace(/[<>{};]/g, '')])) as Record<keyof Theme, string>;
   return [
     // Flowchart nodes
     `.dark .vp-d-process{fill:${dark.processFill};stroke:${dark.processStroke}}`,

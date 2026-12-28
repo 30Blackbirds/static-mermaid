@@ -12,12 +12,16 @@
 - Edges from a node to itself, more edges between the same two nodes, and subgraphs around other subgraphs are drawn
 - Comments, `%%{init}%%` and frontmatter with settings are allowed before a diagram
 - `lenient` and `onSkipped`, see below
+- Screen readers say what a diagram shows. `accTitle` and `accDescr` are read as in Mermaid, and replace the text that is made from the diagram
+- Fullscreen can be used with the keyboard: `+`, `-`, the arrow keys and `0`. It also has buttons for zoom, keeps the focus inside, and gives it back when it closes
+- Theme colors can be anything that CSS knows, such as `#abc`, `teal` or `var(--brand)`
 - `generateDarkModeStyles`, which the documentation described, can now be imported
 
 ### Changed
 
 - **A diagram is no longer drawn with parts of it missing.** When something is not understood, the code block is shown and the lines are written as a warning. Set `lenient: true` to draw the rest, as before
 - `subgraph Front of house` has the whole text as its title, as in Mermaid. Before, the first word was the ID. Write `subgraph front [Front of house]` for that
+- Edges, arrowheads, lifelines, some borders and the header of classes are darker, so that they are easier to see. Set `edgeColor`, `arrowColor` and `classHeaderFill` to get the old look: `#8fa3b0`, `#8fa3b0` and `#2a9d8f`
 - `.mmd` files that are not understood stop the build with a message about the lines
 - Diagrams with more than 500 edges, 50,000 characters, or 2,000 characters in a line are not drawn
 - The project has moved to [30Blackbirds](https://github.com/30Blackbirds/vitepress-plugin-diagram)
@@ -31,6 +35,8 @@
 - Arrowheads are visible. They were hidden behind the nodes
 - Labels on edges are visible too, with a background that fits and room between the nodes. Diagrams with labels are laid out a little differently
 - In class diagrams, the arrowhead is at the right end: `Animal <|-- Dog` points at `Animal`. `<|..` and `<..` are read correctly
+- Lifelines do not go through the condition of a block, such as `in stock` in `alt in stock`
+- Sources with thousands of empty lines are read quickly
 - Circles take up the room that they are drawn with
 - Shapes no longer disappear in Chrome, Edge and Firefox when another diagram on the page is hidden, for example by its Code tab
 - Text in double braces, such as `{{ name }}`, is shown as it is written

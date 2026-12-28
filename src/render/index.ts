@@ -9,17 +9,22 @@ import { hash } from '../util/text.js';
 
 export type DiagramKind = 'flowchart' | 'sequence' | 'classDiagram';
 
+/** The name of a diagram without an `accTitle` */
+const NAMES: Record<DiagramKind, string> = { flowchart: 'Flowchart', sequence: 'Sequence diagram', classDiagram: 'Class diagram' };
+
 /**
  * Give the gradients, shadow and arrowheads ids that no other diagram on the page has. A browser
  * uses the first element with an id, and draws nothing when that one is hidden.
  * Labels are left alone: their quotes are escaped, so they never match.
  */
-function withOwnIds(content: string, idPrefix = ''): string {
-  const own = `${idPrefix}d${hash(content)}-`;
+function withOwnIds(content: string, own: string): string {
   return content.replace(/ id="|="url\(#/g, (start) => start + own);
 }
 
-export function renderSVG(layout: LayoutResult, kind: DiagramKind, theme: Theme, dark?: Theme, idPrefix?: string): string {
+export function renderSVG(
+  layout: LayoutResult, kind: DiagramKind, theme: Theme, dark?: Theme, idPrefix = '',
+  spoken: { title?: string; description?: string } = {},
+): string {
   let content: string;
 
   switch (kind) {
@@ -28,8 +33,10 @@ export function renderSVG(layout: LayoutResult, kind: DiagramKind, theme: Theme,
     case 'classDiagram': content = renderClassDiagram(layout, theme); break;
   }
 
+  const { title = NAMES[kind], description } = spoken;
+  const own = `${idPrefix}d${hash(content + title + (description ?? ''))}-`;
   const styleBlock = dark ? generateDarkModeStyles(dark) : undefined;
-  return wrap(withOwnIds(content, idPrefix), layout.width, layout.height, 20, styleBlock);
+  return wrap(withOwnIds(content, own), layout.width, layout.height, { title, description, id: `${own}description` }, styleBlock);
 }
 
 export { defaultTheme, darkTheme, darkModeCSS, generateDarkModeStyles, type Theme } from './theme.js';
